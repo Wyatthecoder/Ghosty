@@ -9,9 +9,15 @@
     Check,
     ChevronDown,
     Globe,
+    Eye,
+    Keyboard,
+    Palette,
+    Radio,
     Search,
     Settings,
+    Sparkles,
     ShieldCheck,
+    X,
   } from "@lucide/svelte";
   import { fade, fly, slide } from "svelte/transition";
   import Switch from "./ui/Switch.svelte";
@@ -36,6 +42,17 @@
   const activePreset = $derived(
     searchPresets.find((e) => e.url === storage.settings.searchEngine),
   );
+
+  $effect(() => {
+    if (!open) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  });
 
   function toggleSection(sec) {
     openSection = openSection === sec ? null : sec;
@@ -65,6 +82,11 @@
       const key = e.key === "Escape" || e.key === "Backspace" ? "" : e.key;
       storage.updateSetting("panicKey", key);
       recordingKey = false;
+      return;
+    }
+
+    if (e.key === "Escape" && open) {
+      open = false;
       return;
     }
 
@@ -127,13 +149,14 @@
 <svelte:window onpointerdown={handlePointerDown} onkeydown={handleKeydown} />
 
 <div
-  class="fixed top-4 right-4 z-20 flex flex-col items-end pointer-events-none"
+  class="fixed top-4 right-4 z-50 flex flex-col items-end pointer-events-none"
 >
   <button
     bind:this={buttonEl}
+    aria-expanded={open}
     onclick={() => (open = !open)}
-    class={"pointer-events-auto h-9 px-2.5 text-sm rounded-full border border-input flex items-center cursor-pointer gap-1.5 transition-colors hover:bg-secondary " +
-      (open ? "bg-secondary" : "")}
+    class={"settings-trigger pointer-events-auto h-9 px-2.5 text-sm rounded-full border border-input flex items-center cursor-pointer gap-1.5 transition-colors hover:bg-secondary " +
+      (open ? "is-open bg-secondary" : "")}
   >
     <Settings
       class={"transition-transform duration-300 " + (open ? "rotate-90" : "")}
@@ -144,18 +167,50 @@
 
   {#if open}
     <div
-      bind:this={dropdownEl}
-      in:fly={{ y: -10, duration: 200 }}
-      out:fade={{ duration: 150 }}
-      class="pointer-events-auto mt-2 w-80 max-h-[calc(100dvh-4.5rem)] overflow-y-auto flex flex-col gap-4 bg-input/30 rounded-xl p-4 text-sm border border-border backdrop-blur-md"
+      class="settings-overlay fixed inset-0 z-40 grid place-items-center bg-black/60 p-0 backdrop-blur-sm pointer-events-auto sm:p-5"
+      in:fade={{ duration: 150 }}
+      out:fade={{ duration: 120 }}
     >
-      <div class="flex flex-col gap-2 shrink-0">
-        <div class="flex items-center justify-between">
-          <div class="flex flex-col">
-            <span>Theme</span>
-            <span class="text-xs text-muted">Metallic appearance</span>
+      <div
+        bind:this={dropdownEl}
+        in:fly={{ y: 12, duration: 200 }}
+        out:fade={{ duration: 120 }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-title"
+        class="settings-panel pointer-events-auto h-full w-full max-w-3xl overflow-y-auto flex flex-col gap-3 rounded-none p-4 text-sm border border-border backdrop-blur-xl sm:max-h-[min(92dvh,60rem)] sm:rounded-2xl sm:p-6"
+      >
+        <div class="settings-header flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-3">
+            <span class="settings-emblem flex size-10 items-center justify-center rounded-xl">
+              <Sparkles size="19" />
+            </span>
+            <div class="flex flex-col">
+              <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">Personalize</span>
+              <span id="settings-title" class="text-xl font-semibold tracking-wide">Settings</span>
+              <span class="text-xs text-muted">Make Ghosty Proxy yours</span>
+            </div>
           </div>
-          <span class="text-xs">{storage.theme}</span>
+          <button
+            type="button"
+            aria-label="Close settings"
+            onclick={() => (open = false)}
+            class="settings-close flex size-8 items-center justify-center rounded-lg border border-input cursor-pointer transition-colors"
+          >
+            <X size="16" />
+          </button>
+        </div>
+
+      <div class="settings-section flex flex-col gap-2 shrink-0">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="settings-section-icon"><Palette size="15" /></span>
+            <div class="flex flex-col">
+              <span class="font-medium">Theme</span>
+              <span class="text-xs text-muted">Choose your color palette</span>
+            </div>
+          </div>
+          <span class="theme-name text-xs">{storage.theme}</span>
         </div>
         <div class="grid grid-cols-4 gap-1.5">
           {#each themes as theme}
@@ -163,21 +218,30 @@
               onclick={() => storage.updateTheme(theme.name)}
               data-active={storage.theme === theme.name}
               title={theme.name}
-              class="h-8 rounded-lg flex items-center justify-center cursor-pointer transition-colors border border-input hover:bg-input/30 data-[active=true]:bg-input/30"
+              aria-label={`Use ${theme.name} theme`}
+              aria-pressed={storage.theme === theme.name}
+              class="theme-option h-14 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors border border-input hover:bg-input/30 data-[active=true]:bg-input/30"
             >
               <span
-                class="size-4 rounded-full border border-input"
-                style="background-color: {theme.color}"
+                class="theme-swatch size-4 rounded-full border border-input"
+                style="background: {theme.color}"
               ></span>
+              <span class="theme-label">{theme.name}</span>
+              {#if storage.theme === theme.name}
+                <Check class="theme-check" size="13" />
+              {/if}
             </button>
           {/each}
         </div>
       </div>
 
-      <div class="flex flex-col shrink-0">
-        <div class="flex flex-col mb-2">
-          <span>Tab Mask</span>
-          <span class="text-xs text-muted">Disguise tab title and favicon</span>
+      <div class="settings-section flex flex-col shrink-0">
+        <div class="flex items-center gap-2.5 mb-2">
+          <span class="settings-section-icon"><Eye size="15" /></span>
+          <div class="flex flex-col">
+            <span class="font-medium">Tab Mask</span>
+            <span class="text-xs text-muted">Disguise tab title and favicon</span>
+          </div>
         </div>
         <button
           onclick={() => toggleSection("cloak")}
@@ -269,10 +333,13 @@
         {/if}
       </div>
 
-      <div class="flex flex-col shrink-0">
-        <div class="flex flex-col mb-2">
-          <span>Search Engine</span>
-          <span class="text-xs text-muted">Default search provider</span>
+      <div class="settings-section flex flex-col shrink-0">
+        <div class="flex items-center gap-2.5 mb-2">
+          <span class="settings-section-icon"><Search size="15" /></span>
+          <div class="flex flex-col">
+            <span class="font-medium">Search Engine</span>
+            <span class="text-xs text-muted">Default search provider</span>
+          </div>
         </div>
         <button
           onclick={() => toggleSection("search")}
@@ -338,12 +405,13 @@
         {/if}
       </div>
 
-      <div class="flex flex-col gap-2 shrink-0">
-        <div class="flex flex-col">
-          <span>Panic Key</span>
-          <span class="text-xs text-muted"
-            >Emergency keybind & redirect URL</span
-          >
+      <div class="settings-section flex flex-col gap-2 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="settings-section-icon"><Keyboard size="15" /></span>
+          <div class="flex flex-col">
+            <span class="font-medium">Panic Key</span>
+            <span class="text-xs text-muted">Emergency keybind & redirect URL</span>
+          </div>
         </div>
         <div class="flex gap-1.5">
           <button
@@ -370,10 +438,13 @@
         </div>
       </div>
 
-      <div class="flex flex-col gap-2 shrink-0">
-        <div class="flex flex-col">
-          <span>Transport & Wisp</span>
-          <span class="text-xs text-muted">Transport backend and Wisp URL</span>
+      <div class="settings-section flex flex-col gap-2 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="settings-section-icon"><Radio size="15" /></span>
+          <div class="flex flex-col">
+            <span class="font-medium">Transport & Wisp</span>
+            <span class="text-xs text-muted">Transport backend and Wisp URL</span>
+          </div>
         </div>
         <div class="flex gap-1.5">
           <div
@@ -413,11 +484,15 @@
         </div>
       </div>
 
-      <div class="flex flex-col shrink-0">
-        <div class="flex flex-col mb-2">
-          <span>Privacy</span>
-          <span class="text-xs text-muted">Advanced privacy options</span>
+      <div class="settings-section flex flex-col shrink-0">
+        <div class="flex items-center gap-2.5 mb-2">
+          <span class="settings-section-icon"><ShieldCheck size="15" /></span>
+          <div class="flex flex-col">
+            <span class="font-medium">Privacy</span>
+            <span class="text-xs text-muted">Advanced privacy options</span>
+          </div>
         </div>
+
         <button
           onclick={() => toggleSection("advanced")}
           class="w-full h-8 shrink-0 px-2.5 rounded-lg bg-input/30 border border-input flex items-center justify-between cursor-pointer"
@@ -525,6 +600,190 @@
           </div>
         {/if}
       </div>
+      </div>
     </div>
   {/if}
 </div>
+
+<style>
+  .settings-trigger {
+    background: linear-gradient(135deg, rgb(255 255 255 / 9%), rgb(255 255 255 / 3%));
+    box-shadow: 0 4px 18px rgb(0 0 0 / 12%);
+  }
+
+  .settings-trigger.is-open {
+    border-color: color-mix(in srgb, var(--theme-primary) 55%, transparent);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--theme-primary) 22%, transparent);
+  }
+
+  .settings-panel {
+    position: relative;
+    background:
+      radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--theme-primary) 18%, transparent), transparent 42%),
+      color-mix(in srgb, var(--theme-background) 88%, transparent);
+    box-shadow:
+      0 20px 60px rgb(0 0 0 / 38%),
+      inset 0 1px 0 rgb(255 255 255 / 8%);
+    scrollbar-color: color-mix(in srgb, var(--theme-muted) 35%, transparent) transparent;
+    scrollbar-width: thin;
+  }
+
+  .settings-overlay {
+    overscroll-behavior: contain;
+  }
+
+  .settings-panel::before {
+    content: "";
+    position: sticky;
+    top: -1rem;
+    z-index: 1;
+    display: block;
+    height: 2px;
+    margin: -1rem -1rem 0.9rem;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--theme-primary) 85%, white),
+      transparent
+    );
+    box-shadow: 0 0 12px color-mix(in srgb, var(--theme-primary) 55%, transparent);
+  }
+
+  .settings-header {
+    position: sticky;
+    top: -1rem;
+    z-index: 2;
+    margin: -1rem -1rem 0;
+    padding: 1rem 1rem 0.75rem;
+    border-bottom: 1px solid var(--theme-border);
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--theme-background) 96%, transparent), color-mix(in srgb, var(--theme-background) 86%, transparent));
+    backdrop-filter: blur(18px);
+  }
+
+  .settings-emblem {
+    color: var(--theme-foreground);
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--theme-primary) 75%, white),
+      var(--theme-primary)
+    );
+    box-shadow: 0 5px 18px color-mix(in srgb, var(--theme-primary) 32%, transparent);
+  }
+
+  .settings-close {
+    color: var(--theme-muted);
+    background: rgb(255 255 255 / 4%);
+  }
+
+  .settings-close:hover {
+    color: var(--theme-foreground);
+    background: rgb(255 255 255 / 10%);
+  }
+
+  .settings-section {
+    padding: 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--theme-border) 82%, transparent);
+    border-radius: 0.9rem;
+    background: linear-gradient(145deg, rgb(255 255 255 / 4%), rgb(255 255 255 / 1%));
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease;
+  }
+
+  .settings-section:hover {
+    border-color: color-mix(in srgb, var(--theme-primary) 36%, var(--theme-border));
+    background-color: rgb(255 255 255 / 2%);
+  }
+
+  .settings-section-icon {
+    display: flex;
+    width: 1.85rem;
+    height: 1.85rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid color-mix(in srgb, var(--theme-primary) 25%, transparent);
+    border-radius: 0.65rem;
+    color: color-mix(in srgb, var(--theme-primary) 82%, white);
+    background: color-mix(in srgb, var(--theme-primary) 12%, transparent);
+  }
+
+  .theme-name {
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--theme-border);
+    border-radius: 999px;
+    color: var(--theme-muted);
+    background: rgb(255 255 255 / 4%);
+  }
+
+  .settings-panel button:not(.settings-close) {
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms ease;
+  }
+
+  .settings-panel button:not(.settings-close):hover {
+    border-color: color-mix(in srgb, var(--theme-primary) 45%, var(--theme-border));
+  }
+
+  .settings-panel input:focus-visible,
+  .settings-panel button:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--theme-primary) 75%, white);
+    outline-offset: 2px;
+  }
+
+  .theme-option {
+    position: relative;
+    background: rgb(255 255 255 / 2%);
+  }
+
+  .theme-option[data-active="true"] {
+    border-color: color-mix(in srgb, var(--theme-primary) 72%, white);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-primary) 42%, transparent);
+  }
+
+  .theme-swatch {
+    box-shadow: 0 0 12px color-mix(in srgb, var(--theme-primary) 16%, transparent);
+  }
+
+  .theme-label {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--theme-muted);
+    font-size: 0.65rem;
+    line-height: 1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .theme-check {
+    position: absolute;
+    right: 3px;
+    top: 3px;
+    color: var(--theme-foreground);
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 80%));
+  }
+
+  @media (min-width: 640px) {
+    .settings-header {
+      top: -1.5rem;
+      margin: -1.5rem -1.5rem 0;
+      padding: 1.25rem 1.5rem 0.75rem;
+    }
+
+    .settings-panel::before {
+      top: -1.5rem;
+      margin: -1.5rem -1.5rem 0.9rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .settings-section,
+    .settings-panel button {
+      transition: none;
+    }
+  }
+</style>

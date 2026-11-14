@@ -12,6 +12,1005 @@ html[data-theme="Metallic"] {
   --theme-input: rgb(255 255 255 / 15%);
 }
 
+html[data-theme="Christmas"] {
+  --theme-background: #07162b;
+  --theme-foreground: #f3f7ff;
+  --theme-card: #142a46;
+  --theme-primary: #ed625b;
+  --theme-secondary: #203b59;
+  --theme-muted: #b6c8dc;
+  --theme-border: rgb(216 232 255 / 20%);
+  --theme-input: rgb(255 255 255 / 9%);
+}
+
+html[data-theme="Halloween"] {
+  --theme-background: #120d1b;
+  --theme-foreground: #f8f2ff;
+  --theme-card: #241832;
+  --theme-primary: #f28c28;
+  --theme-secondary: #30213e;
+  --theme-muted: #c2b4d2;
+  --theme-border: rgb(232 209 255 / 16%);
+  --theme-input: rgb(255 255 255 / 8%);
+}
+
+html[data-theme="Halloween"] body {
+  isolation: isolate;
+  background-color: #120d1b;
+  background-image:
+    radial-gradient(ellipse at 12% 78%, rgb(245 110 26 / 15%), transparent 38%),
+    radial-gradient(ellipse at 84% 18%, rgb(125 66 190 / 16%), transparent 42%),
+    linear-gradient(160deg, #100b19 0%, #21152b 55%, #0e0b17 100%);
+  background-attachment: fixed;
+}
+
+html[data-theme="Thanksgiving"] {
+  --theme-background: #1a120c;
+  --theme-foreground: #fff6e8;
+  --theme-card: #302016;
+  --theme-primary: #e28b3c;
+  --theme-secondary: #493021;
+  --theme-muted: #d1bda7;
+  --theme-border: rgb(255 224 184 / 17%);
+  --theme-input: rgb(255 255 255 / 8%);
+}
+
+html[data-theme="Thanksgiving"] body {
+  isolation: isolate;
+  background-color: #1a120c;
+  background-image:
+    radial-gradient(ellipse at 14% 26%, rgb(211 112 43 / 18%), transparent 40%),
+    radial-gradient(ellipse at 82% 72%, rgb(145 126 52 / 13%), transparent 42%),
+    linear-gradient(155deg, #1a120c 0%, #3a2515 54%, #17120c 100%);
+  background-attachment: fixed;
+}
+
+.seasonal-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.seasonal-art {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.halloween-halo {
+  fill: url("#halloweenGlow");
+}
+
+.halloween-moon {
+  fill: url("#halloweenMoon");
+  filter: drop-shadow(0 0 24px rgb(255 160 68 / 38%));
+}
+
+.halloween-bat {
+  fill: #23152f;
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 28%));
+}
+
+.halloween-ghost {
+  fill: rgb(241 235 255 / 62%);
+  stroke: rgb(255 255 255 / 72%);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 18px rgb(210 188 255 / 32%));
+}
+
+.halloween-ghost ellipse {
+  fill: #30203c;
+  stroke: none;
+}
+
+.ghost-mouth {
+  fill: none;
+  stroke: #30203c;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.haunted-house-body {
+  fill: #18111f;
+  stroke: #49304f;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.haunted-house-window {
+  fill: #f5a444;
+  filter: drop-shadow(0 0 9px rgb(255 164 68 / 78%));
+}
+
+.haunted-house-door {
+  fill: #100b17;
+  stroke: #65425f;
+  stroke-width: 3;
+}
+
+.pumpkin-body {
+  fill: url("#pumpkinSkin");
+  stroke: rgb(255 194 105 / 68%);
+  stroke-width: 3;
+}
+
+.pumpkin-ridge {
+  fill: none;
+  stroke: rgb(128 54 28 / 48%);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.pumpkin-stem {
+  fill: #485332;
+  stroke: #8a8b48;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.pumpkin-face {
+  fill: #391b2e;
+  filter: drop-shadow(0 0 7px rgb(255 209 95 / 72%));
+}
+
+.autumn-leaf {
+  fill: url("#autumnLeaf");
+  stroke: rgb(255 211 115 / 50%);
+  stroke-width: 2;
+  filter: drop-shadow(0 5px 8px rgb(20 11 5 / 28%));
+}
+
+.leaf-vein {
+  fill: none;
+  stroke: rgb(111 52 26 / 72%);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.thanksgiving-pumpkin .pumpkin-body {
+  fill: url("#autumnPumpkin");
+}
+
+.thanksgiving-pumpkin .pumpkin-ridge {
+  stroke: rgb(125 57 29 / 52%);
+}
+
+.turkey-feathers {
+  fill: #a64c2e;
+  stroke: #e5a84e;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.turkey-body,
+.turkey-head {
+  fill: #a86338;
+  stroke: #f0c47a;
+  stroke-width: 3;
+}
+
+.turkey-beak,
+.turkey-wattle {
+  fill: #e17a3e;
+}
+
+.turkey-eye {
+  fill: #312018;
+}
+
+.turkey-leg {
+  fill: none;
+  stroke: #d49a4e;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+html[data-theme="Christmas"] body {
+  isolation: isolate;
+  background-color: #07162b;
+  background-image:
+    radial-gradient(ellipse at 18% 28%, rgb(33 134 112 / 16%), transparent 42%),
+    radial-gradient(ellipse at 80% 34%, rgb(89 84 164 / 14%), transparent 40%),
+    linear-gradient(180deg, #07142c 0%, #0c2641 55%, #102641 100%);
+  background-attachment: fixed;
+}
+
+.christmas-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 40px 50px, rgb(235 246 255 / 78%) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 180px 130px, rgb(235 246 255 / 62%) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 100px 220px, rgb(235 246 255 / 55%) 50%, transparent 100%);
+  background-size: 180px 180px, 260px 260px, 320px 320px;
+}
+
+.christmas-aurora {
+  position: absolute;
+  z-index: 0;
+  top: 10%;
+  width: 58vw;
+  height: 34vh;
+  min-height: 12rem;
+  border-radius: 50%;
+  opacity: 0.28;
+  filter: blur(48px);
+  transform: rotate(-18deg);
+}
+
+.aurora-green {
+  left: -12%;
+  background: radial-gradient(ellipse, rgb(55 219 158 / 55%), transparent 68%);
+}
+
+.aurora-blue {
+  top: 18%;
+  right: -17%;
+  background: radial-gradient(ellipse, rgb(84 148 255 / 38%), transparent 70%);
+  transform: rotate(22deg);
+}
+
+.christmas-scene::before,
+.christmas-scene::after {
+  content: "";
+  position: absolute;
+  left: -5%;
+  width: 110%;
+  pointer-events: none;
+}
+
+.christmas-scene::before {
+  bottom: 0;
+  height: clamp(3.5rem, 9vw, 7rem);
+  background: linear-gradient(180deg, #dceaf5 0%, #bccfe0 48%, #9eb4cc 100%);
+  filter: drop-shadow(0 -5px 16px rgb(202 226 246 / 28%));
+  clip-path: polygon(
+    0 48%,
+    10% 40%,
+    20% 48%,
+    31% 27%,
+    43% 42%,
+    55% 48%,
+    67% 26%,
+    79% 42%,
+    90% 30%,
+    100% 45%,
+    100% 100%,
+    0 100%
+  );
+}
+
+.christmas-scene::after {
+  bottom: 0;
+  height: clamp(2.5rem, 6vw, 5rem);
+  background: linear-gradient(180deg, #fff 0%, #f3f8fc 45%, #dce9f3 100%);
+  clip-path: polygon(
+    0 34%,
+    12% 44%,
+    24% 31%,
+    37% 46%,
+    50% 30%,
+    63% 43%,
+    76% 32%,
+    88% 45%,
+    100% 33%,
+    100% 100%,
+    0 100%
+  );
+  box-shadow: 0 -8px 26px rgb(224 239 250 / 28%);
+}
+
+.christmas-lights {
+  position: absolute;
+  top: 4.25rem;
+  left: 2vw;
+  right: 2vw;
+  height: 36px;
+}
+
+.christmas-lights::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 0;
+  right: 0;
+  height: 22px;
+  border-bottom: 1px solid rgb(222 231 233 / 75%);
+  border-radius: 0 0 50% 50% / 0 0 22px 22px;
+  filter: drop-shadow(0 1px 2px rgb(224 242 255 / 55%));
+}
+
+.christmas-light {
+  position: absolute;
+  top: var(--light-y);
+  left: var(--light-x);
+  width: 10px;
+  height: 15px;
+  border: 1px solid color-mix(in srgb, var(--light-color) 65%, white);
+  border-radius: 4px 4px 7px 7px;
+  background: linear-gradient(110deg, white -20%, var(--light-color) 40%, var(--light-color) 100%);
+  box-shadow:
+    0 0 8px 2px color-mix(in srgb, var(--light-color) 70%, transparent),
+    0 0 18px 3px color-mix(in srgb, var(--light-color) 30%, transparent);
+  transform: translateX(-50%);
+}
+
+.christmas-light::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: -8px;
+  width: 2px;
+  height: 8px;
+  border-radius: 2px 2px 0 0;
+  background: #d6e0e3;
+}
+
+.christmas-village-foreground {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.christmas-sleigh {
+  position: absolute;
+  top: clamp(6.5rem, 14vh, 10rem);
+  left: 8vw;
+  width: clamp(12rem, 24vw, 20rem);
+  height: auto;
+  overflow: visible;
+  opacity: 1;
+  filter: drop-shadow(0 0 12px rgb(255 221 150 / 42%));
+}
+
+.reindeer-body,
+.reindeer-neck,
+.reindeer-head {
+  fill: #9c6845;
+  stroke: #e2b27a;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.reindeer-legs,
+.reindeer-antler {
+  fill: none;
+  stroke: #ba875b;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reindeer-antler {
+  stroke: #d7bd91;
+  stroke-width: 3;
+}
+
+.reindeer-tail {
+  fill: #9c6845;
+  stroke: #e2b27a;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.reindeer-ear {
+  fill: #ba875b;
+  stroke: #e2b27a;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.reindeer-nose {
+  fill: #f04e50;
+  filter: drop-shadow(0 0 5px #ff6262);
+}
+
+.reindeer-eye {
+  fill: #1d2735;
+}
+
+.reindeer-harness,
+.sleigh-rein {
+  fill: none;
+  stroke: #e8c85e;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sleigh-body {
+  fill: #c83e49;
+  stroke: #f3cb69;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.sleigh-runner {
+  fill: none;
+  stroke: #f3d37e;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.sleigh-trim,
+.santa-trim,
+.santa-hat-trim {
+  fill: none;
+  stroke: #f3d37e;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sleigh-medallion {
+  fill: #f3d37e;
+  stroke: #fff0b8;
+  stroke-width: 2;
+}
+
+.sleigh-seat {
+  fill: #6f2938;
+}
+
+.santa-coat {
+  fill: #c8323e;
+  stroke: #f4e8d2;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.santa-face {
+  fill: #f1c49b;
+  stroke: #fff0dc;
+  stroke-width: 2;
+}
+
+.santa-beard,
+.santa-hat-pom {
+  fill: #fff8e9;
+}
+
+.santa-hat {
+  fill: #d03a43;
+  stroke: #f4e8d2;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.santa-hat-trim {
+  stroke: #fff8e9;
+  stroke-width: 6;
+}
+
+.santa-eye {
+  fill: #384354;
+}
+
+.santa-arm {
+  fill: none;
+  stroke: #c8323e;
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+
+.santa-hand {
+  fill: #f1c49b;
+  stroke: #fff0dc;
+  stroke-width: 2;
+}
+
+.sleigh-sparkle {
+  fill: #ffe28a;
+  filter: drop-shadow(0 0 5px #ffe28a);
+}
+
+.christmas-houses {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.5rem, 4vh, 3rem);
+  width: min(65vw, 720px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 8px 18px rgb(0 0 0 / 22%));
+  transform: translateX(-50%);
+}
+
+.christmas-people {
+  position: absolute;
+  left: clamp(0.5rem, 2vw, 2rem);
+  bottom: clamp(2rem, 4vh, 3rem);
+  width: clamp(6.5rem, 19vw, 15.5rem);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 5px 10px rgb(0 0 0 / 24%));
+}
+
+.person-leg,
+.person-arm {
+  fill: none;
+  stroke: #25354b;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.person-arm {
+  stroke: #e8c5a0;
+  stroke-width: 6;
+}
+
+.person-coat {
+  stroke: #f0d7b4;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.person-red .person-coat {
+  fill: url(#personRedGradient);
+}
+
+.person-green .person-coat {
+  fill: url(#personGreenGradient);
+}
+
+.person-blue .person-coat {
+  fill: url(#personBlueGradient);
+}
+
+.person-scarf {
+  fill: #f1c96e;
+}
+
+.person-skin {
+  fill: #efc39e;
+  stroke: #f8dfc7;
+  stroke-width: 2;
+}
+
+.person-hair {
+  fill: #49342e;
+}
+
+.person-hat {
+  stroke: #f8dfc7;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.person-hat-red {
+  fill: #cf4c49;
+}
+
+.person-hat-green {
+  fill: #348c65;
+}
+
+.person-hat-blue {
+  fill: #4a78b2;
+}
+
+.person-hat-pom {
+  fill: #f4eee3;
+}
+
+.person-eye {
+  fill: #384354;
+}
+
+.house-body {
+  fill: url(#houseWallGradient);
+  stroke: #8ca9c4;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.house-tall .house-body {
+  fill: url(#houseWallGradient);
+  filter: brightness(0.82) saturate(0.9);
+}
+
+.house-roof {
+  fill: url(#houseRoofGradient);
+  stroke: #dceaf5;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.house-snow,
+.house-base-snow {
+  fill: #edf5fa;
+}
+
+.house-door {
+  fill: #8c644b;
+  stroke: #c9a47e;
+  stroke-width: 2;
+}
+
+.house-window {
+  fill: #ffd77d;
+  stroke: #f9edc9;
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.christmas-moon {
+  position: absolute;
+  top: 1.5rem;
+  right: clamp(5rem, 7vw, 7rem);
+  width: clamp(9rem, 18vw, 16rem);
+  overflow: visible;
+  filter: drop-shadow(0 0 28px rgb(232 219 174 / 35%));
+}
+
+.moon-halo {
+  fill: url("#moonGlow");
+}
+
+.moon-orbit {
+  fill: none;
+  stroke: rgb(255 246 216 / 25%);
+  stroke-width: 0.75;
+}
+
+.moon-disc {
+  fill: url("#moonSurface");
+  stroke: #fff9e9;
+  stroke-width: 1.5;
+}
+
+.moon-surface-shade {
+  fill: url("#moonShade");
+}
+
+.moon-maria {
+  fill: #aeb8c8;
+  opacity: 0.24;
+}
+
+.moon-crater {
+  fill: #b4bdc9;
+  stroke: rgb(255 255 255 / 62%);
+  stroke-width: 1.25;
+}
+
+.moon-crater-large {
+  fill: #c3cad3;
+  stroke-width: 2;
+}
+
+.moon-star {
+  fill: #ffe9a7;
+  filter: drop-shadow(0 0 3px rgb(255 233 167 / 85%));
+}
+
+.christmas-tree {
+  position: absolute;
+  left: clamp(1rem, 5vw, 5rem);
+  bottom: clamp(2rem, 7vh, 5rem);
+  width: clamp(7rem, 15vw, 13rem);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 10px 24px rgb(0 0 0 / 30%));
+  transform-origin: 50% 100%;
+}
+
+.tree-star {
+  fill: #ffda78;
+  stroke: #fff0b6;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.tree-canopy {
+  fill: url(#treeCanopyGradient);
+  stroke: #62c28a;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.tree-trunk {
+  fill: url(#treeTrunkGradient);
+  stroke: #d29a69;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.tree-garland {
+  fill: none;
+  stroke: #f2ce75;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.tree-ornament {
+  stroke: rgb(255 255 255 / 70%);
+  stroke-width: 2;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 40%));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ornament-red {
+  fill: #f26a62;
+}
+
+.ornament-gold {
+  fill: #ffd166;
+}
+
+.ornament-blue {
+  fill: #73ccf1;
+}
+
+.christmas-presents {
+  position: absolute;
+  right: clamp(1rem, 5vw, 5rem);
+  bottom: clamp(2rem, 6vh, 4rem);
+  width: clamp(9rem, 24vw, 22rem);
+  height: auto;
+  overflow: visible;
+}
+
+.gift-box,
+.gift-lid {
+  stroke: rgb(255 255 255 / 75%);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.gift-red {
+  fill: url(#giftRedGradient);
+}
+
+.gift-green {
+  fill: url(#giftGreenGradient);
+}
+
+.gift-blue {
+  fill: url(#giftBlueGradient);
+}
+
+.gift-ribbon,
+.gift-bow {
+  stroke: #ffe4a0;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%));
+}
+
+.gift-gold {
+  fill: #f1c75e;
+}
+
+.gift-ribbon.gift-red,
+.gift-bow.gift-red {
+  fill: #f4d36f;
+  stroke: #fff0b8;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .halloween-bat {
+    animation: halloween-bat-drift 5s ease-in-out infinite alternate;
+  }
+
+  .bat-two {
+    animation-delay: -1.7s;
+  }
+
+  .bat-three {
+    animation-delay: -3.2s;
+  }
+
+  .autumn-leaf {
+    animation: autumn-leaf-drift 9s ease-in-out infinite alternate;
+  }
+
+  .leaf-two {
+    animation-delay: -2.5s;
+  }
+
+  .leaf-three {
+    animation-delay: -5s;
+  }
+
+  .leaf-four {
+    animation-delay: -7s;
+  }
+
+  .christmas-scene {
+    animation: christmas-snow 18s linear infinite;
+  }
+
+  .aurora-green {
+    animation: christmas-aurora-drift 17s ease-in-out infinite alternate;
+  }
+
+  .aurora-blue {
+    animation: christmas-aurora-drift 21s ease-in-out -6s infinite alternate-reverse;
+  }
+
+  .christmas-light {
+    animation: christmas-light-twinkle 2.2s ease-in-out infinite alternate;
+    animation-delay: var(--light-delay);
+  }
+
+  .christmas-tree {
+    animation: christmas-tree-sway 5s ease-in-out infinite alternate;
+  }
+
+  .christmas-moon {
+    animation: christmas-moon-glow 5s ease-in-out infinite alternate;
+  }
+
+  .moon-star-two,
+  .moon-star-three {
+    animation: christmas-ornament-twinkle 2.4s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .moon-star-three {
+    animation-delay: 1.2s;
+  }
+
+  .tree-ornament {
+    animation: christmas-ornament-twinkle 1.8s ease-in-out infinite alternate;
+  }
+
+  .tree-ornament:nth-of-type(2n) {
+    animation-delay: 0.9s;
+  }
+
+  .house-window {
+    animation: christmas-window-glow 3.2s ease-in-out infinite alternate;
+  }
+
+  .house-window:nth-of-type(2n) {
+    animation-delay: 1.4s;
+  }
+
+  .gift-one {
+    animation: christmas-gift-bob 3.8s ease-in-out infinite;
+  }
+
+  .gift-two {
+    animation: christmas-gift-bob 4.4s ease-in-out 0.5s infinite;
+  }
+
+  .gift-three {
+    animation: christmas-gift-bob 3.4s ease-in-out 1s infinite;
+  }
+
+  .christmas-sleigh {
+    animation: santa-sleigh-flight 18s linear 2s infinite both;
+  }
+}
+
+@keyframes halloween-bat-drift {
+  from {
+    translate: -5px 0;
+  }
+  to {
+    translate: 8px -13px;
+  }
+}
+
+@keyframes autumn-leaf-drift {
+  from {
+    translate: -4px -3px;
+  }
+  to {
+    translate: 14px 22px;
+  }
+}
+
+@keyframes christmas-snow {
+  to {
+    background-position: 0 180px, 0 260px, 0 320px;
+  }
+}
+
+@keyframes christmas-light-twinkle {
+  from {
+    opacity: 0.65;
+    filter: brightness(0.85);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1.35);
+  }
+}
+
+@keyframes christmas-aurora-drift {
+  from {
+    opacity: 0.17;
+    scale: 0.92 0.88;
+    translate: -2% 0;
+  }
+  to {
+    opacity: 0.38;
+    scale: 1.08 1.12;
+    translate: 3% 4%;
+  }
+}
+
+@keyframes christmas-tree-sway {
+  from {
+    transform: rotate(-1deg);
+  }
+  to {
+    transform: rotate(1deg);
+  }
+}
+
+@keyframes christmas-moon-glow {
+  from {
+    filter: drop-shadow(0 0 20px rgb(232 219 174 / 28%));
+  }
+  to {
+    filter: drop-shadow(0 0 34px rgb(255 239 190 / 50%));
+  }
+}
+
+@keyframes christmas-ornament-twinkle {
+  from {
+    filter: brightness(0.8);
+    transform: scale(0.92);
+  }
+  to {
+    filter: brightness(1.3);
+    transform: scale(1.08);
+  }
+}
+
+@keyframes christmas-window-glow {
+  from {
+    filter: brightness(0.85);
+  }
+  to {
+    filter: brightness(1.25);
+  }
+}
+
+@keyframes christmas-gift-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes santa-sleigh-flight {
+  0% {
+    opacity: 0;
+    transform: translate(110vw, 0) rotate(2deg);
+  }
+  5%,
+  92% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-1vw, -2.5rem) rotate(-1deg);
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-110vw, 0) rotate(2deg);
+  }
+}
+
 html[data-theme="Space"] {
   --theme-background: var(--color-slate-900);
   --theme-foreground: var(--color-slate-50);

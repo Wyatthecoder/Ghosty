@@ -1,0 +1,19 @@
+image: node:22
+
+stages:
+  - deploy
+
+pages:
+  stage: deploy
+  script:
+    - corepack enable
+    - corepack prepare pnpm@12.16.1 --activate
+    - pnpm install --frozen-lockfile
+    - pnpm run build
+  pages:
+    publish: build
+  artifacts:
+    paths:
+      - build
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH

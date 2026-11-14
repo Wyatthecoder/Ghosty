@@ -8,7 +8,7 @@
   import SettingsDropdown from "#lib/components/SettingsDropdown.svelte";
   import { initObsidian } from "#lib/obsidian.js";
   import { storage } from "#lib/storage.svelte.js";
-  import { Gamepad2, LayoutGrid, Plus } from "@lucide/svelte";
+  import { BookOpen, Gamepad2, LayoutGrid, Plus } from "@lucide/svelte";
   import Chemical from "chemicaljs/Chemical";
   import { scale } from "svelte/transition";
 
@@ -28,6 +28,8 @@
   function openUrl(targetUrl, saveToHistory = true) {
     showSettings = false;
     showApps = false;
+    searchDropdownOpen = false;
+    frameOpen = true;
     browserFrame?.navigate(targetUrl, saveToHistory);
   }
 
@@ -52,17 +54,17 @@
   <div class="relative flex flex-col items-center">
     <div class="flex flex-col gap-4 items-center">
       <h1 class="font-semibold text-4xl tracking-wide mb-8 text-primary">
-        Metallic
+        Ghosty Proxy
       </h1>
 
       <SearchBar
         {chemical}
         bind:dropdownOpen={searchDropdownOpen}
-        onfocusinput={() => {
+        on:focusinput={() => {
           showApps = false;
           showSettings = false;
         }}
-        onsearch={(target) => openUrl(target, true)}
+        on:search={(target) => openUrl(target, true)}
       />
     </div>
 
@@ -77,6 +79,14 @@
           >
             <Gamepad2 size="14" />
             <Obfuscate text="Games" />
+          </button>
+
+          <button
+            onclick={() => openUrl("https://www.bible.com/verse-of-the-day", false)}
+            class="h-7 px-2.5 py-0.5 text-[0.8rem] rounded-full border border-input flex items-center cursor-pointer gap-1 transition-colors hover:bg-secondary"
+          >
+            <BookOpen size="14" />
+            <span>Daily Bible Verse</span>
           </button>
 
           <button

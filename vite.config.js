@@ -4,6 +4,10 @@ import tailwindcss from "@tailwindcss/vite";
 import { ChemicalVitePlugin } from "chemicaljs";
 import { defineConfig } from "vite";
 
+const pagesBase = process.env.CI_PAGES_URL
+  ? new URL(process.env.CI_PAGES_URL).pathname.replace(/\/$/, "")
+  : "";
+
 export default defineConfig({
   plugins: [
     ChemicalVitePlugin(),
@@ -26,6 +30,7 @@ export default defineConfig({
       },
       paths: {
         relative: false,
+        base: pagesBase,
       },
     }),
   ],
