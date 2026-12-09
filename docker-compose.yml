@@ -1,0 +1,24 @@
+services:
+  ghosty-proxy:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      PORT: "8000"
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      ADMIN_DATA_FILE: /app/data/admin-data.json
+      ADMIN_TRUST_PROXY_HOPS: ${ADMIN_TRUST_PROXY_HOPS:-0}
+      ADMIN_RESET_EMAIL: ${ADMIN_RESET_EMAIL:-}
+      ADMIN_RESET_BASE_URL: ${ADMIN_RESET_BASE_URL:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    volumes:
+      - ghosty-data:/app/data
+
+volumes:
+  ghosty-data:

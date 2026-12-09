@@ -8,9 +8,22 @@ function normalizeApps(list) {
   }));
 }
 
+function getDefaultTheme() {
+  switch (new Date().getMonth()) {
+    case 9:
+      return "Halloween";
+    case 10:
+      return "Thanksgiving";
+    case 11:
+      return "Christmas";
+    default:
+      return "Metallic";
+  }
+}
+
 class StorageManager {
   isLoaded = $state(false);
-  theme = $state("Metallic");
+  theme = $state(getDefaultTheme());
   history = $state([]);
   apps = $state(normalizeApps(defaultApps));
   settings = $state({
@@ -24,7 +37,7 @@ class StorageManager {
     panicKey: "",
     panicURL: "",
     history: true,
-    adblock: true,
+    adblock: false,
     cache: true,
   });
 

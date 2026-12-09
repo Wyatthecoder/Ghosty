@@ -1,0 +1,426 @@
+diff --git a/.gitignore b/.gitignore
+deleted file mode 100644
+index 3b462cb0c4158547145078184d816bdcf314eaba..0000000000000000000000000000000000000000
+diff --git a/Chemical.svelte b/Chemical.svelte
+index 0ac0810400c550a514c992ca5ffc3b56dd06d806..adea01ac20060101bc7a6b7a54e9590275b4eb23 100644
+--- a/Chemical.svelte
++++ b/Chemical.svelte
+@@ -1,8 +1,4 @@
+ <script>
+-  import EpoxyTransport from "@mercuryworkshop/epoxy-transport";
+-  import LibcurlClient from "@mercuryworkshop/libcurl-transport";
+-  import { evaluate } from "mathjs";
+-
+   let {
+     transport = $bindable("epoxy"),
+     wisp = $bindable(
+@@ -13,6 +9,7 @@
+     ),
+     ready = $bindable(false),
+     onready = undefined,
++    onerror = undefined,
+   } = $props();
+ 
+   let defaultConfig;
+@@ -40,16 +37,24 @@
+     let newTransport;
+ 
+     switch (transport) {
+-      case "epoxy":
++      case "epoxy": {
++        const { default: EpoxyTransport } = await import(
++          "@mercuryworkshop/epoxy-transport"
++        );
+         newTransport = new EpoxyTransport({
+           wisp,
+         });
+         break;
+-      case "libcurl":
++      }
++      case "libcurl": {
++        const { default: LibcurlClient } = await import(
++          "@mercuryworkshop/libcurl-transport"
++        );
+         newTransport = new LibcurlClient({
+           wisp,
+         });
+         break;
++      }
+       default:
+         throw new Error("Invalid transport");
+         break;
+@@ -73,45 +78,61 @@
+   });
+ 
+   async function initialize() {
+-    [
+-      { defaultConfig },
+-      { Controller },
+-      {
+-        HttpCachePlugin,
+-        UrlWatcherPlugin,
+-        CatchEscapedLinksPlugin,
+-        EventHandlerPlugin,
+-        LinkHandlerPlugin,
+-      },
+-      { AdblockPlugin },
+-    ] = await Promise.all([
+-      import("@mercuryworkshop/scramjet"),
+-      import("@mercuryworkshop/scramjet-controller"),
+-      import("@mercuryworkshop/scramjet-utils"),
+-      import("./AdblockPlugin.js"),
+-    ]);
+-
+-    await navigator.serviceWorker.register("/sw.js");
+-
+-    const registration = await navigator.serviceWorker.ready;
+-
+-    const serviceworker =
+-      navigator.serviceWorker.controller ?? registration.active;
+-
+-    let newTransport = await createTransport();
+-
+-    controller = new Controller({
+-      serviceworker,
+-      transport: newTransport,
+-      scramjetConfig: defaultConfig,
+-    });
++    ready = false;
++    try {
++      [
++        { defaultConfig },
++        { Controller },
++        {
++          HttpCachePlugin,
++          UrlWatcherPlugin,
++          CatchEscapedLinksPlugin,
++          EventHandlerPlugin,
++          LinkHandlerPlugin,
++        },
++        { AdblockPlugin },
++      ] = await Promise.all([
++        import("@mercuryworkshop/scramjet"),
++        import("@mercuryworkshop/scramjet-controller"),
++        import("@mercuryworkshop/scramjet-utils"),
++        import("./AdblockPlugin.js"),
++      ]);
++
++      defaultConfig.flags.cleanErrors = true;
++
++      await navigator.serviceWorker.register("/sw.js", {
++        scope: "/",
++        updateViaCache: "none",
++      });
+ 
+-    await controller.wait();
++      const registration = await navigator.serviceWorker.ready;
++      const serviceworker =
++        navigator.serviceWorker.controller ?? registration.active;
++
++      if (!serviceworker) {
++        throw new Error("The proxy service worker did not activate.");
++      }
++
++      const newTransport = await createTransport();
++
++      controller = new Controller({
++        serviceworker,
++        transport: newTransport,
++        scramjetConfig: defaultConfig,
++      });
+ 
+-    ready = true;
++      await controller.wait();
+ 
+-    if (onready) {
+-      onready();
++      ready = true;
++      onready?.();
++    } catch (error) {
++      console.error("Failed to initialize proxy service worker", error);
++      ready = false;
++      onerror?.(
++        error instanceof Error
++          ? error
++          : new Error("Failed to initialize the proxy service worker."),
++      );
+     }
+   }
+ 
+@@ -166,10 +187,28 @@
+     });
+   }
+ 
+-  function getMathResult(rawQuery) {
++  async function getMathResult(rawQuery) {
+     const query = rawQuery?.trim().toLowerCase();
+     if (!query || !isNaN(Number(query))) return null;
+ 
++    const hasNumber = /\d/.test(query);
++    const hasMathSyntax =
++      /[+\-*/^()%]/.test(query) || /\b(?:to|in|mod)\b/.test(query);
++    if (
++      (hasNumber && !hasMathSyntax) ||
++      (!hasNumber && !/^(?:pi|tau|e)$/.test(query))
++    ) {
++      return null;
++    }
++
++    let evaluate;
++    try {
++      ({ evaluate } = await import("mathjs"));
++    } catch (error) {
++      console.error("Failed to load math evaluator", error);
++      return null;
++    }
++
+     const safeQuery = query
+       .replace(/\bto\s+in\b/g, "to inch")
+       .replace(/(\d\s*)in\b/g, "$1inch");
+@@ -228,7 +267,7 @@
+     if (!query || !query.trim()) return [];
+ 
+     const trimmed = query.trim();
+-    const mathResult = getMathResult(trimmed);
++    const mathResult = await getMathResult(trimmed);
+     const mathSuggestion = mathResult
+       ? [
+           {
+diff --git a/Frame.svelte b/Frame.svelte
+index 32d78a2af2bac22001d918cda5ef4e307de39d3a..941bb8856f4701c80564210cd457d60dfa4ce26e 100644
+--- a/Frame.svelte
++++ b/Frame.svelte
+@@ -1,5 +1,5 @@
+ <script>
+-  import blacklistText from "./blacklist.txt?raw";
++  import blacklistUrl from "./blacklist.txt?url";
+ 
+   let {
+     ready = $bindable(),
+@@ -15,12 +15,15 @@
+     pointerdown = undefined,
+     onkeydown = undefined,
+     onload = undefined,
++    onerror = undefined,
++    initialized = $bindable(false),
+     ...restProps
+   } = $props();
+ 
+   let frame;
+   let frameRef = $state();
+   let resetKey = $state(0);
++  let queuedUrl;
+ 
+   function handlePointerDown(e) {
+     onpointerdown?.(e);
+@@ -51,54 +54,82 @@
+ 
+   $effect(() => {
+     if (ready && chemical && frameRef) {
+-      let plugins = [];
+-
+-      if (onchange) {
+-        const urlWatcher = new chemical.plugins.UrlWatcherPlugin((url) =>
+-          onchange(url),
+-        );
+-        plugins.push(urlWatcher);
+-      }
+-
+-      if (cache) {
+-        const cachePlugin = new chemical.plugins.HttpCachePlugin();
+-        plugins.push(cachePlugin);
+-      }
++      let cancelled = false;
++
++      async function initializeFrame() {
++        const plugins = [];
++
++        if (onchange) {
++          const urlWatcher = new chemical.plugins.UrlWatcherPlugin((url) =>
++            onchange(url),
++          );
++          plugins.push(urlWatcher);
++        }
++
++        if (cache) {
++          const cachePlugin = new chemical.plugins.HttpCachePlugin();
++          plugins.push(cachePlugin);
++        }
++
++        if (linkhandler) {
++          plugins.push(new chemical.plugins.EventHandlerPlugin());
++          const linkHandler = new chemical.plugins.LinkHandlerPlugin((url) =>
++            linkhandler(url),
++          );
++          plugins.push(linkHandler);
++        }
++
++        if (catchlinks) {
++          const catchEscapedLinks = new chemical.plugins.CatchEscapedLinksPlugin(
++            (url) => catchlinks(url),
++          );
++          plugins.push(catchEscapedLinks);
++        }
++
++        if (adblock) {
++          const response = await fetch(blacklistUrl);
++          if (!response.ok) {
++            throw new Error(
++              `Failed to load ad-block rules (${response.status})`,
++            );
++          }
++          const blacklistText = await response.text();
++          if (cancelled) return;
++
++          const adblocker = new chemical.plugins.AdblockPlugin({
++            rawRulesets: [blacklistText],
++            onBlock: (url, rule) => {
++              console.log(`[AdBlock] Blocked ${url} matching rule: ${rule}`);
++            },
++          });
++          plugins.push(adblocker);
++        }
++
++        if (cancelled) return;
++
++        frame = chemical.createFrame(frameRef, {
++          plugins,
++        });
+ 
+-      if (linkhandler) {
+-        plugins.push(new chemical.plugins.EventHandlerPlugin());
+-        const linkHandler = new chemical.plugins.LinkHandlerPlugin((url) =>
+-          linkhandler(url),
+-        );
+-        plugins.push(linkHandler);
+-      }
++        bindFrameEvents();
++        initialized = true;
+ 
+-      if (catchlinks) {
+-        const catchEscapedLinks = new chemical.plugins.CatchEscapedLinksPlugin(
+-          (url) => catchlinks(url),
+-        );
+-        plugins.push(catchEscapedLinks);
++        if (src) {
++          frame.go(src);
++        } else if (queuedUrl) {
++          frame.go(queuedUrl);
++          queuedUrl = undefined;
++        }
+       }
+ 
+-      if (adblock) {
+-        const adblocker = new chemical.plugins.AdblockPlugin({
+-          rawRulesets: [blacklistText],
+-          onBlock: (url, rule) => {
+-            console.log(`[AdBlock] Blocked ${url} matching rule: ${rule}`);
+-          },
+-        });
+-        plugins.push(adblocker);
+-      }
+-
+-      frame = chemical.createFrame(frameRef, {
+-        plugins,
++      initializeFrame().catch((error) => {
++        if (!cancelled) onerror?.(error);
+       });
+ 
+-      bindFrameEvents();
+-
+-      if (src) {
+-        frame.go(src);
+-      }
++      return () => {
++        cancelled = true;
++        initialized = false;
++      };
+     }
+   });
+ 
+@@ -106,27 +137,31 @@
+     let autoHttps = options.autoHttps || false;
+     let searchEngine = options.searchEngine;
+ 
+-    if (frame) {
+-      let finalUrl = targetSrc;
+-
+-      if (targetSrc.match(/^https?:\/\//)) {
+-        finalUrl = targetSrc;
+-      } else if (
+-        autoHttps === true &&
+-        targetSrc.includes(".") &&
+-        !targetSrc.includes(" ")
+-      ) {
+-        finalUrl = "https://" + targetSrc;
+-      } else if (searchEngine) {
+-        finalUrl = searchEngine.replace("%s", encodeURIComponent(targetSrc));
+-      }
++    let finalUrl = targetSrc;
++
++    if (targetSrc.match(/^https?:\/\//)) {
++      finalUrl = targetSrc;
++    } else if (
++      autoHttps === true &&
++      targetSrc.includes(".") &&
++      !targetSrc.includes(" ")
++    ) {
++      finalUrl = "https://" + targetSrc;
++    } else if (searchEngine) {
++      finalUrl = searchEngine.replace("%s", encodeURIComponent(targetSrc));
++    }
+ 
++    if (frame) {
+       frame.go(finalUrl);
++    } else {
++      queuedUrl = finalUrl;
+     }
+   }
+ 
+   export function reset() {
+     src = undefined;
++    queuedUrl = undefined;
++    initialized = false;
+     resetKey++;
+   }
+ 
+diff --git a/index.js b/index.js
+index 0ef1ec3a7dd60912e09267c40db1181efe8dee85..8f8c7fb89b194b5356a08288bfd3db6da8f31078 100644
+--- a/index.js
++++ b/index.js
+@@ -65,17 +65,6 @@ export class Chemical {
+ 
+ export const ChemicalVitePlugin = () => ({
+   name: "chemical-vite-plugin",
+-  config() {
+-    return {
+-      optimizeDeps: {
+-        include: [
+-          "@mercuryworkshop/scramjet",
+-          "@mercuryworkshop/scramjet-controller",
+-          "@mercuryworkshop/proxy-bootstrap",
+-        ],
+-      },
+-    };
+-  },
+   async configureServer(server) {
+     const { routeRequest, routeUpgrade } = await bootstrap({
+       scramjetBundlePath: "/scramjet/scramjet.js",
+diff --git a/sw.js b/sw.js
+index d39eb57c3e557db71808ab7890f9fdb08364a90a..a48c88f02bc97fab301bcbe83b40796c770619ab 100644
+--- a/sw.js
++++ b/sw.js
+@@ -1,5 +1,13 @@
+ importScripts("./controller/controller.sw.js");
+ 
++self.addEventListener("install", (event) => {
++  event.waitUntil(self.skipWaiting());
++});
++
++self.addEventListener("activate", (event) => {
++  event.waitUntil(self.clients.claim());
++});
++
+ addEventListener("fetch", (e) => {
+   if ($scramjetController.shouldRoute(e)) {
+     e.respondWith($scramjetController.route(e));

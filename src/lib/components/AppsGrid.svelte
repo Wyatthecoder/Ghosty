@@ -4,21 +4,19 @@
   import ContextMenuItem from "#lib/components/ui/ContextMenuItem.svelte";
   import ContextMenuTrigger from "#lib/components/ui/ContextMenuTrigger.svelte";
   import { storage } from "#lib/storage.svelte.js";
-  import { fetchIcon } from "#lib/utils.js";
+  import { getIconUrl } from "#lib/utils.js";
   import { Pencil as Edit, Globe, Trash2 } from "@lucide/svelte";
   import { flip } from "svelte/animate";
   import { cubicOut } from "svelte/easing";
 
-  let { chemical, ready, instantHide = false, onopenapp, oneditapp } = $props();
+  let { instantHide = false, onopenapp, oneditapp } = $props();
 
   let rowEl = $state();
   let draggingId = $state(null);
   let startX = 0;
   let startY = 0;
   let isDragging = $state(false);
-  const attemptedIds = new Set();
-
-  function appFly(node, { delay = 0, duration = 400, y = 20 } = {}) {
+  function appFly(node, { delay = 0, duration = 180, y = 20 } = {}) {
     return {
       delay,
       duration,
@@ -39,17 +37,23 @@
     if (!total) return -1;
 
     const rect = rowEl.getBoundingClientRect();
-    const cardW = 96;
-    const cardH = 122;
-    const gap = 16;
-    const cols = 6;
+    const firstCard = rowEl.firstElementChild;
+    if (!firstCard) return -1;
 
-    const row = total > cols && clientY >= rect.top + cardH + gap / 2 ? 1 : 0;
+    const cardRect = firstCard.getBoundingClientRect();
+    const styles = getComputedStyle(rowEl);
+    const cols = styles.gridTemplateColumns.split(" ").length;
+    const gapX = Number.parseFloat(styles.columnGap) || 0;
+    const gapY = Number.parseFloat(styles.rowGap) || 0;
+    const row = Math.max(
+      0,
+      Math.floor((clientY - rect.top) / (cardRect.height + gapY)),
+    );
     const col = Math.max(
       0,
       Math.min(
         cols - 1,
-        Math.floor((clientX - rect.left + gap / 2) / (cardW + gap)),
+        Math.floor((clientX - rect.left) / (cardRect.width + gapX)),
       ),
     );
 
@@ -81,17 +85,6 @@
     setTimeout(() => (isDragging = false), 0);
   }
 
-  $effect(() => {
-    if (!ready || !chemical) return;
-    for (const app of storage.apps) {
-      if (!app.icon && !attemptedIds.has(app.id)) {
-        attemptedIds.add(app.id);
-        fetchIcon(chemical, app.url).then((icon) => {
-          if (icon) storage.editApp(app.id, { icon });
-        });
-      }
-    }
-  });
 </script>
 
 <svelte:window
@@ -106,32 +99,35 @@
 >
   <div
     bind:this={rowEl}
-    class="flex flex-wrap gap-4 w-max max-w-164 pointer-events-auto select-none"
+    role="list"
+    aria-label="Your apps"
+    class="grid w-[calc(100vw-2rem)] max-w-164 grid-cols-3 gap-3 pointer-events-auto select-none sm:grid-cols-4 md:grid-cols-6 md:gap-4"
   >
     {#each storage.apps.slice(0, 12) as app, i (app.id)}
+      {@const icon = app.icon || getIconUrl(app.url)}
       <div
-        role="group"
+        role="listitem"
         animate:flip={{ duration: 250, easing: cubicOut }}
         out:appOut|global
         onpointerdown={(e) => handlePointerDown(e, app.id)}
-        class={"w-24 shrink-0 relative " +
+        class={"relative min-w-0 " +
           (draggingId === app.id ? "z-30" : "")}
       >
         <ContextMenu>
           <ContextMenuTrigger>
-            <div in:appFly|global={{ y: 20, delay: i * 35, duration: 400 }}>
+            <div in:appFly|global={{ y: 20, delay: i * 12, duration: 180 }}>
               <button
                 type="button"
                 onclick={() => !isDragging && onopenapp?.(app.url)}
-                class={"w-24 flex flex-col gap-2 bg-input/30 rounded-lg p-2 text-sm border border-border transition-colors " +
+                class={"flex w-full flex-col gap-2 rounded-lg border border-border bg-input/30 p-2 text-sm transition-colors " +
                   (isDragging ? "cursor-grabbing" : "cursor-pointer")}
               >
                 <div
                   class="aspect-square w-full bg-secondary rounded-sm flex items-center justify-center"
                 >
-                  {#if app.icon}
+                  {#if icon}
                     <img
-                      src={app.icon}
+                      src={icon}
                       draggable="false"
                       loading="lazy"
                       alt={app.name}

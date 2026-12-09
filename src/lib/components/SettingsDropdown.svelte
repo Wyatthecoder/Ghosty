@@ -12,8 +12,9 @@
     Search,
     Settings,
     ShieldCheck,
+    X,
   } from "@lucide/svelte";
-  import { fade, fly, slide } from "svelte/transition";
+  import { slide } from "svelte/transition";
   import Switch from "./ui/Switch.svelte";
 
   let {
@@ -127,54 +128,103 @@
 <svelte:window onpointerdown={handlePointerDown} onkeydown={handleKeydown} />
 
 <div
-  class="fixed top-4 right-4 z-20 flex flex-col items-end pointer-events-none"
+  class="fixed top-4 left-1/2 z-20 -translate-x-1/2 pointer-events-none"
 >
   <button
     bind:this={buttonEl}
     onclick={() => (open = !open)}
-    class={"pointer-events-auto h-9 px-2.5 text-sm rounded-full border border-input flex items-center cursor-pointer gap-1.5 transition-colors hover:bg-secondary " +
+    class={"pointer-events-auto group relative flex h-10 items-center gap-2 overflow-hidden rounded-full border border-primary/35 bg-linear-to-r from-primary/20 via-background/85 to-primary/20 px-4 text-sm shadow-lg shadow-primary/15 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/70 hover:shadow-primary/35 " +
       (open ? "bg-secondary" : "")}
   >
+    <span
+      class="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+    ></span>
     <Settings
-      class={"transition-transform duration-300 " + (open ? "rotate-90" : "")}
+      class={"relative transition-transform duration-300 " +
+        (open ? "rotate-90" : "group-hover:rotate-90")}
       size="16"
     />
-    <span>Settings</span>
+    <span class="relative">Settings</span>
   </button>
+</div>
 
-  {#if open}
+<div
+  class={open
+    ? "settings-backdrop fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-3 backdrop-blur-md sm:p-6"
+    : "hidden"}
+>
     <div
       bind:this={dropdownEl}
-      in:fly={{ y: -10, duration: 200 }}
-      out:fade={{ duration: 150 }}
-      class="pointer-events-auto mt-2 w-80 max-h-[calc(100dvh-4.5rem)] overflow-y-auto flex flex-col gap-4 bg-input/30 rounded-xl p-4 text-sm border border-border backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+      class={"pointer-events-auto relative w-full max-w-4xl max-h-[90dvh] overflow-y-auto rounded-3xl border border-primary/30 bg-linear-to-br from-background via-background to-primary/10 p-5 text-sm shadow-[0_30px_120px_-30px_rgba(0,0,0,0.8)] ring-1 ring-white/10 backdrop-blur-2xl sm:p-7 " +
+        (open ? "settings-panel-enter" : "")}
     >
-      <div class="flex flex-col gap-2 shrink-0">
-        <div class="flex items-center justify-between">
-          <div class="flex flex-col">
-            <span>Theme</span>
-            <span class="text-xs text-muted">Metallic appearance</span>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -right-24 -top-28 size-80 rounded-full bg-primary/15 blur-3xl"
+      ></div>
+      <div class="relative z-10">
+        <header
+          class="mb-6 flex items-center gap-4 border-b border-border/80 pb-5"
+        >
+          <div
+            class="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-primary/30 bg-primary/15 text-primary shadow-lg shadow-primary/10"
+          >
+            <Settings size="22" />
           </div>
-          <span class="text-xs">{storage.theme}</span>
-        </div>
-        <div class="grid grid-cols-4 gap-1.5">
-          {#each themes as theme}
-            <button
-              onclick={() => storage.updateTheme(theme.name)}
-              data-active={storage.theme === theme.name}
-              title={theme.name}
-              class="h-8 rounded-lg flex items-center justify-center cursor-pointer transition-colors border border-input hover:bg-input/30 data-[active=true]:bg-input/30"
-            >
-              <span
-                class="size-4 rounded-full border border-input"
-                style="background-color: {theme.color}"
-              ></span>
-            </button>
-          {/each}
-        </div>
-      </div>
+          <div class="min-w-0 flex-1">
+            <h2 id="settings-title" class="text-xl font-semibold tracking-tight">
+              Settings
+            </h2>
+            <p class="mt-1 text-xs text-muted sm:text-sm">
+              Make Ghosty Proxy feel like yours.
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Close settings"
+            onclick={() => (open = false)}
+            class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-input bg-input/20 text-muted hover:bg-input/50 hover:text-foreground"
+          >
+            <X size="18" />
+          </button>
+        </header>
 
-      <div class="flex flex-col shrink-0">
+        <div class="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
+          <section class="flex flex-col gap-2 md:col-span-2">
+            <div class="flex items-center justify-between">
+              <div class="flex flex-col">
+                <span class="font-medium">Theme</span>
+                <span class="text-xs text-muted">Choose your appearance</span>
+              </div>
+              <span
+                class="rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"
+              >
+                {storage.theme}
+              </span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
+              {#each themes as theme}
+                <button
+                  onclick={() => storage.updateTheme(theme.name)}
+                  data-active={storage.theme === theme.name}
+                  aria-label={`Use ${theme.name} theme`}
+                  aria-pressed={storage.theme === theme.name}
+                  title={theme.name}
+                  class="group flex h-10 items-center justify-center rounded-xl border border-input bg-input/10 transition-colors hover:bg-input/30 data-[active=true]:border-primary/60 data-[active=true]:bg-primary/15"
+                >
+                  <span
+                    class="size-4 rounded-full border border-input transition-transform group-hover:scale-125"
+                    style="background-color: {theme.color}"
+                  ></span>
+                </button>
+              {/each}
+            </div>
+          </section>
+
+      <div class="flex min-w-0 flex-col rounded-2xl border border-border/80 bg-input/10 p-4">
         <div class="flex flex-col mb-2">
           <span>Tab Mask</span>
           <span class="text-xs text-muted">Disguise tab title and favicon</span>
@@ -267,9 +317,9 @@
             </div>
           </div>
         {/if}
-      </div>
+        </div>
 
-      <div class="flex flex-col shrink-0">
+      <div class="flex min-w-0 flex-col rounded-2xl border border-border/80 bg-input/10 p-4">
         <div class="flex flex-col mb-2">
           <span>Search Engine</span>
           <span class="text-xs text-muted">Default search provider</span>
@@ -338,7 +388,7 @@
         {/if}
       </div>
 
-      <div class="flex flex-col gap-2 shrink-0">
+      <div class="flex min-w-0 flex-col gap-2 rounded-2xl border border-border/80 bg-input/10 p-4">
         <div class="flex flex-col">
           <span>Panic Key</span>
           <span class="text-xs text-muted"
@@ -370,7 +420,7 @@
         </div>
       </div>
 
-      <div class="flex flex-col gap-2 shrink-0">
+      <div class="flex min-w-0 flex-col gap-2 rounded-2xl border border-border/80 bg-input/10 p-4">
         <div class="flex flex-col">
           <span>Transport & Wisp</span>
           <span class="text-xs text-muted">Transport backend and Wisp URL</span>
@@ -413,7 +463,7 @@
         </div>
       </div>
 
-      <div class="flex flex-col shrink-0">
+      <div class="flex min-w-0 flex-col rounded-2xl border border-border/80 bg-input/10 p-4">
         <div class="flex flex-col mb-2">
           <span>Privacy</span>
           <span class="text-xs text-muted">Advanced privacy options</span>
@@ -525,6 +575,39 @@
           </div>
         {/if}
       </div>
+      </div>
     </div>
-  {/if}
-</div>
+  </div>
+  </div>
+
+<style>
+  .settings-backdrop {
+    animation: settings-backdrop-enter 180ms ease-out both;
+  }
+
+  .settings-panel-enter {
+    animation: settings-panel-enter 220ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+
+  @keyframes settings-backdrop-enter {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes settings-panel-enter {
+    from {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.96);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+</style>

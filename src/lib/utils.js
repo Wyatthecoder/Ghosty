@@ -15,64 +15,31 @@ export const hiddenClass = randomLetter();
 export function isUrl(str = "") {
   const s = str.trim();
   if (!s || s.includes(" ")) return false;
-  return (
-    /^(https?:\/\/)/i.test(s) || /^[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(\/.*)?$/.test(s)
-  );
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(s)) return true;
+  if (/^(localhost|\[[0-9a-f:]+\]|(?:\d{1,3}\.){3}\d{1,3})(:\d+)?(\/.*)?$/i.test(s)) {
+    return true;
+  }
+  return /^(?=.{1,253}$)[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+(\/.*)?$/.test(s);
 }
 
 export function normalizeUrl(url = "") {
   const s = url.trim();
   if (!s) return "";
-  return /^https?:\/\//i.test(s) ? s : `https://${s}`;
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(s)) return s;
+  return isUrl(s) ? `https://${s}` : s;
 }
 
-export async function fetchIcon(chemical, rawUrl) {
-  if (!chemical || !rawUrl) return "";
-
+export function getIconUrl(rawUrl) {
+  if (!rawUrl) return "";
   try {
     const url = normalizeUrl(rawUrl);
-    let href = new URL("/favicon.ico", url).href;
+    const parsedUrl = new URL(url);
+    if (!["http:", "https:"].includes(parsedUrl.protocol)) return "";
 
-    try {
-      const res = await chemical.fetch(url);
-
-      if (res.ok) {
-        const doc = new DOMParser().parseFromString(
-          await res.text(),
-          "text/html",
-        );
-        const link =
-          doc.querySelector('link[rel*="apple-touch-icon"][href]') ||
-          doc.querySelector('link[rel*="icon"][href]');
-
-        if (link) {
-          href = new URL(link.getAttribute("href"), url).href;
-        }
-      } else {
-        const manifestUrl = new URL("/manifest.json", url).href;
-        const manifestRes = await chemical.fetch(manifestUrl);
-        if (manifestRes.ok) {
-          const manifest = await manifestRes.json();
-          const iconPath = manifest.icons?.[manifest.icons.length - 1]?.src;
-          if (iconPath) href = new URL(iconPath, manifestUrl).href;
-        }
-      }
-    } catch {}
-
-    const dataUrl = await chemical.createDataURL(href);
-    if (dataUrl?.startsWith("data:image/")) {
-      return dataUrl;
-    }
-
-    const fallbackUrl = `https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(url)}&size=64`;
-    const fallbackResFetch = await chemical.fetch(fallbackUrl);
-    const fallbackRes = await chemical.createDataURL(fallbackUrl);
-
-    if (fallbackRes && fallbackResFetch.status === 200) {
-      return fallbackRes;
-    }
-
-    return "";
+    const iconUrl = new URL("https://www.google.com/s2/favicons");
+    iconUrl.searchParams.set("domain_url", parsedUrl.origin);
+    iconUrl.searchParams.set("sz", "64");
+    return iconUrl.href;
   } catch {
     return "";
   }

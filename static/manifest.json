@@ -1,6 +1,7 @@
 {
   "id": "metallic",
-  "name": "Metallic",
+  "name": "Ghosty Proxy",
+  "short_name": "Ghosty",
   "description": "Built for speed and customization.",
   "display": "standalone",
   "start_url": "/",
@@ -11,6 +12,11 @@
     "client_mode": "navigate-existing"
   },
   "icons": [
+    {
+      "src": "/ghost.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    },
     {
       "src": "/assets/logo-180.png",
       "type": "image/png",
@@ -33,7 +39,7 @@
       "sizes": "1280x720",
       "type": "image/webp",
       "form_factor": "wide",
-      "label": "The Metallic homepage"
+      "label": "The Ghosty Proxy homepage"
     },
     {
       "src": "/assets/screenshot_google.png",

@@ -1,6 +1,23 @@
 @import "tailwindcss";
 @source "../lib";
 
+body {
+  background-color: var(--theme-background);
+  background-image:
+    radial-gradient(ellipse at 12% 18%, color-mix(in srgb, var(--theme-primary) 13%, transparent), transparent 38%),
+    radial-gradient(ellipse at 88% 82%, color-mix(in srgb, var(--theme-primary) 9%, transparent), transparent 42%);
+  background-position: 0% 0%, 100% 100%;
+  background-size: 140% 140%, 130% 130%;
+  color: var(--theme-foreground);
+  animation: ambient-background-drift 32s ease-in-out infinite alternate;
+}
+
+@keyframes ambient-background-drift {
+  to {
+    background-position: 100% 40%, 0% 60%;
+  }
+}
+
 html[data-theme="Metallic"] {
   --theme-background: #0c1618;
   --theme-foreground: var(--color-neutral-50);
@@ -42,6 +59,39 @@ html[data-theme="Sunset"] {
   --theme-secondary: #463a41;
   --theme-muted: #d7c6bc;
   --theme-border: rgb(255 255 255 / 10%);
+  --theme-input: rgb(255 255 255 / 15%);
+}
+
+html[data-theme="Halloween"] {
+  --theme-background: #170d20;
+  --theme-foreground: #f5eafa;
+  --theme-card: #281735;
+  --theme-primary: #f97316;
+  --theme-secondary: #352141;
+  --theme-muted: #bca9c8;
+  --theme-border: rgb(255 255 255 / 12%);
+  --theme-input: rgb(255 255 255 / 15%);
+}
+
+html[data-theme="Thanksgiving"] {
+  --theme-background: #21170f;
+  --theme-foreground: #f7e9d2;
+  --theme-card: #332317;
+  --theme-primary: #d97732;
+  --theme-secondary: #453122;
+  --theme-muted: #c9b89f;
+  --theme-border: rgb(255 255 255 / 12%);
+  --theme-input: rgb(255 255 255 / 15%);
+}
+
+html[data-theme="Christmas"] {
+  --theme-background: #07152f;
+  --theme-foreground: #eaf2ff;
+  --theme-card: #122443;
+  --theme-primary: #d94a3a;
+  --theme-secondary: #263a5c;
+  --theme-muted: #b3c4df;
+  --theme-border: rgb(255 255 255 / 12%);
   --theme-input: rgb(255 255 255 / 15%);
 }
 
@@ -89,6 +139,108 @@ html[data-theme="Catppuccin Latte"] {
   --theme-input: #bcc0cc;
 }
 
+button:not(:disabled) {
+  transition:
+    translate 160ms ease,
+    scale 160ms ease,
+    box-shadow 220ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease,
+    filter 180ms ease;
+}
+
+button:not(:disabled):hover {
+  translate: 0 -2px;
+  scale: 1.025;
+  box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--theme-primary) 65%, transparent);
+  filter: brightness(1.08);
+}
+
+button:not(:disabled):active {
+  translate: 0 0;
+  scale: 0.96;
+  filter: brightness(0.96);
+}
+
+button:not(:disabled) svg {
+  transition: scale 180ms ease;
+}
+
+button:not(:disabled):hover svg {
+  scale: 1.08;
+}
+
+button:focus-visible,
+a[href]:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 3px;
+}
+
+a[href] {
+  transition:
+    color 180ms ease,
+    text-shadow 180ms ease;
+}
+
+a[href]:hover {
+  color: var(--theme-primary);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--theme-primary) 35%, transparent);
+}
+
+input,
+textarea {
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  border-color: var(--theme-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-primary) 22%, transparent);
+}
+
+@keyframes route-content-enter {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.route-content-enter {
+  animation: route-content-enter 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+@keyframes home-content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.home-content-enter {
+  animation: home-content-enter 520ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.home-search-enter {
+  animation-delay: 80ms;
+}
+
+.home-actions-enter {
+  animation-delay: 160ms;
+}
+
 @theme inline {
   --font-typeset: var(--font-sans);
   --color-background: var(--theme-background);
@@ -111,4 +263,15 @@ html[data-theme="Catppuccin Latte"] {
   --radius-2xl: calc(0.625rem * 1.8);
   --radius-3xl: calc(0.625rem * 2.2);
   --radius-4xl: calc(0.625rem * 2.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

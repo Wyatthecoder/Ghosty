@@ -1,11 +1,43 @@
 import adapter from "@sveltejs/adapter-static";
+import fs from "node:fs";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { ChemicalVitePlugin } from "chemicaljs";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
+import { proxyAssets } from "./proxy-assets.js";
+import { localAdminApi } from "./cloudflare/local-admin-api.js";
 
-export default defineConfig({
+const serveLocalProxyAssets = () => ({
+  name: "serve-local-proxy-assets",
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const asset = proxyAssets.get(req.url.split("?")[0]);
+      if (!asset) return next();
+
+      fs.readFile(asset.sourcePath, (error, contents) => {
+        if (error) return next(error);
+        res.setHeader("Content-Type", asset.contentType);
+        if (asset.buildPath === "sw.js") {
+          res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+          res.setHeader("Service-Worker-Allowed", "/");
+        }
+        res.end(contents);
+      });
+    });
+  },
+});
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+
+  return {
   plugins: [
+    localAdminApi({
+      password: env.ADMIN_PASSWORD,
+      dataFilePath: env.ADMIN_DATA_FILE,
+      trustProxyHops: env.ADMIN_TRUST_PROXY_HOPS,
+    }),
+    serveLocalProxyAssets(),
     ChemicalVitePlugin(),
     tailwindcss(),
     sveltekit({
@@ -29,4 +61,5 @@ export default defineConfig({
       },
     }),
   ],
+  };
 });

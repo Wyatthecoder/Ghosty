@@ -1,6 +1,5 @@
 <script>
   import { hiddenClass } from "#lib/utils.js";
-  import logo from "#lib/assets/logo.svg";
   import { storage } from "#lib/storage.svelte.js";
 
   let { title, icon } = $props();
@@ -9,9 +8,9 @@
   let pageTitle = $state();
 
   $effect(() => {
-    pageTitle = title ? `${title} | Metallic` : "Metallic";
+    pageTitle = title ? `${title} | Ghosty Proxy` : "Ghosty Proxy";
 
-    favicon = icon ? icon : logo;
+    favicon = icon ? icon : "/ghost.svg";
   });
 
   const activeTitle = $derived(

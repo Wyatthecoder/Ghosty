@@ -6,7 +6,7 @@
 
 <Head title={page.status} />
 
-<div class="w-full h-full flex flex-col items-center justify-center">
+<div class="route-content-enter w-full h-full flex flex-col items-center justify-center">
   <div class="flex flex-col items-center gap-2 text-center">
     <h1 class="font-semibold text-4xl tracking-wide text-primary">
       {page.status}

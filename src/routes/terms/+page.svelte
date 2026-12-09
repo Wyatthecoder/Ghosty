@@ -8,7 +8,7 @@
 
 <Head title="Terms of Service" />
 
-<div class="mt-12 p-4 flex flex-col gap-4 text-sm">
+<div class="route-content-enter mt-12 p-4 flex flex-col gap-4 text-sm">
   <div class="flex flex-col">
     <p class="text-base">Terms of Service</p>
     <p class="text-muted">

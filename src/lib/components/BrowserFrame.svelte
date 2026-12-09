@@ -1,5 +1,6 @@
 <script>
   import { storage } from "#lib/storage.svelte.js";
+  import { reportActivity } from "#lib/activity.js";
   import { isUrl, normalizeUrl } from "#lib/utils.js";
   import {
     ArrowLeft,
@@ -16,16 +17,23 @@
     Star,
     X,
   } from "@lucide/svelte";
-  import Frame from "chemicaljs/Frame";
+  import { fly } from "svelte/transition";
   import AppDialog from "./AppDialog.svelte";
 
   let {
     chemical = $bindable(),
     ready = $bindable(false),
     open = $bindable(false),
+    proxyError = "",
+    onretry,
   } = $props();
 
   let frame = $state();
+  let FrameComponent = $state(null);
+  let frameImportError = $state("");
+  let frameInitError = $state("");
+  let frameReady = $state(false);
+  let frameImportPromise = null;
   let url = $state("");
   let originalInput = $state("");
   let suggestions = $state([]);
@@ -36,6 +44,7 @@
   let appDialog = $state();
   let inputEl = $state();
   let copied = $state(false);
+  let queuedNavigation = $state(null);
   let timeoutId = null;
 
   const recentHistory = $derived(storage.history.slice(0, 6));
@@ -56,22 +65,97 @@
     return item.fullURL;
   }
 
+  function navigateFrame(targetUrl) {
+    const destination = isUrl(targetUrl) ? normalizeUrl(targetUrl) : targetUrl;
+    frame?.go(destination, {
+      autoHttps: true,
+      searchEngine: storage.settings.searchEngine,
+    });
+  }
+
+  function loadFrameComponent() {
+    if (FrameComponent || frameImportPromise) return frameImportPromise;
+
+    frameImportError = "";
+    frameImportPromise = import("chemicaljs/Frame")
+      .then(({ default: component }) => {
+        FrameComponent = component;
+      })
+      .catch((error) => {
+        console.error("Failed to load proxy frame", error);
+        frameImportError =
+          "The browser frame could not load. Check your connection and retry.";
+      })
+      .finally(() => {
+        frameImportPromise = null;
+      });
+
+    return frameImportPromise;
+  }
+
+  export function preload() {
+    return loadFrameComponent();
+  }
+
+  function retryProxy() {
+    frameImportError = "";
+    frameInitError = "";
+    frameReady = false;
+    onretry?.();
+    frame?.reset();
+    void loadFrameComponent();
+  }
+
+  function handleFrameError(error) {
+    console.error("Failed to initialize proxy frame", error);
+    frameInitError =
+      error?.message || "The proxy browser failed to initialize. Retry.";
+  }
+
+  $effect(() => {
+    if (open && !FrameComponent && !frameImportError) {
+      void loadFrameComponent();
+    }
+  });
+
   export function navigate(targetUrl, saveToHistory = true) {
     if (saveToHistory && targetUrl) storage.addHistory(targetUrl);
+    if (targetUrl) {
+      const type = isUrl(targetUrl) ? "navigation" : "search";
+      void reportActivity(type, targetUrl).catch((error) => {
+        console.error("Could not record browser activity", error);
+      });
+    }
     url = targetUrl;
     originalInput = targetUrl;
     focused = false;
     typing = false;
     selectedIndex = -1;
-    frame.go(targetUrl, {
-      autoHttps: true,
-      searchEngine: storage.settings.searchEngine,
-    });
+    if (ready && frameReady && frame) {
+      navigateFrame(targetUrl);
+    } else {
+      queuedNavigation = targetUrl;
+    }
     open = true;
   }
 
+  $effect(() => {
+    const targetUrl = queuedNavigation;
+    if (!targetUrl || !ready || !frameReady || !frame) return;
+
+    const navigationTimeout = setTimeout(() => {
+      if (queuedNavigation !== targetUrl) return;
+      queuedNavigation = null;
+      navigateFrame(targetUrl);
+    }, 0);
+
+    return () => clearTimeout(navigationTimeout);
+  });
+
   function close() {
-    frame.reset();
+    queuedNavigation = null;
+    frame?.reset();
+    frameReady = false;
     open = false;
     url = "";
     originalInput = "";
@@ -180,7 +264,7 @@
   }}
 />
 
-<AppDialog bind:this={appDialog} {chemical} {ready} />
+<AppDialog bind:this={appDialog} />
 
 <div class={open ? "bg-background fixed inset-0 z-30 flex flex-col" : "hidden"}>
   <div
@@ -189,7 +273,9 @@
     <button
       aria-label="Back"
       class="group rounded-full flex items-center justify-center cursor-pointer transition-colors hover:bg-secondary size-8 shrink-0"
-      onclick={() => frame.back()}
+      onclick={() => {
+        frame.back();
+      }}
     >
       <ArrowLeft
         size="16"
@@ -199,7 +285,9 @@
     <button
       aria-label="Forward"
       class="group rounded-full flex items-center justify-center cursor-pointer transition-colors hover:bg-secondary size-8 shrink-0"
-      onclick={() => frame.forward()}
+      onclick={() => {
+        frame.forward();
+      }}
     >
       <ArrowRight
         size="16"
@@ -209,7 +297,9 @@
     <button
       aria-label="Reload"
       class="group rounded-full flex items-center justify-center cursor-pointer transition-colors hover:bg-secondary size-8 shrink-0"
-      onclick={() => frame.reload()}
+      onclick={() => {
+        frame.reload();
+      }}
     >
       <RotateCw
         size="14"
@@ -248,7 +338,11 @@
         </div>
 
         {#if mode}
-          <div class="flex flex-col w-full bg-input/30 border-t border-input">
+          <div
+            in:fly={{ y: -6, duration: 140 }}
+            out:fly={{ y: -4, duration: 90 }}
+            class="flex flex-col w-full bg-input/30 border-t border-input"
+          >
             {#if mode === "history"}
               {#each recentHistory as item, i}
                 <div
@@ -412,37 +506,73 @@
     </button>
   </div>
 
-  <Frame
-    cache={storage.settings.cache}
-    adblock={storage.settings.adblock}
-    onpointerdown={() => {
-      focused = false;
-      typing = false;
-      selectedIndex = -1;
-      inputEl?.blur();
-    }}
-    onkeydown={(e) => {
-      const tag = e.target?.tagName;
-      if (
-        tag !== "INPUT" &&
-        tag !== "TEXTAREA" &&
-        !e.target?.isContentEditable &&
-        storage.settings.panicKey &&
-        storage.settings.panicURL &&
-        e.key === storage.settings.panicKey
-      ) {
-        window.location.replace(normalizeUrl(storage.settings.panicURL));
-      }
-    }}
-    onchange={(newURL) => {
-      url = newURL;
-      originalInput = newURL;
-    }}
-    catchlinks={() =>
-      new URL(location.pathname + location.search, location.origin)}
-    class="w-full flex-1 border-none"
-    bind:this={frame}
-    bind:ready
-    bind:chemical
-  ></Frame>
+  {#if open}
+    <div class="relative min-h-0 flex-1">
+      {#if FrameComponent}
+        <FrameComponent
+          cache={storage.settings.cache}
+          adblock={storage.settings.adblock}
+          onpointerdown={() => {
+            focused = false;
+            typing = false;
+            selectedIndex = -1;
+            inputEl?.blur();
+          }}
+          onkeydown={(e) => {
+            const tag = e.target?.tagName;
+            if (
+              tag !== "INPUT" &&
+              tag !== "TEXTAREA" &&
+              !e.target?.isContentEditable &&
+              storage.settings.panicKey &&
+              storage.settings.panicURL &&
+              e.key === storage.settings.panicKey
+            ) {
+              window.location.replace(normalizeUrl(storage.settings.panicURL));
+            }
+          }}
+          onerror={handleFrameError}
+          onchange={(newURL) => {
+            if (newURL && newURL !== url) {
+              void reportActivity("navigation", newURL).catch((error) => {
+                console.error("Could not record browser navigation", error);
+              });
+            }
+            url = newURL;
+            originalInput = newURL;
+          }}
+          catchlinks={() =>
+            new URL(location.pathname + location.search, location.origin)}
+          allow="accelerometer; autoplay; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          class="absolute inset-0 h-full w-full border-none"
+          bind:this={frame}
+          bind:ready
+          bind:chemical
+          bind:initialized={frameReady}
+        ></FrameComponent>
+      {/if}
+
+      {#if frameImportError || frameInitError || proxyError}
+        <div
+          class="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-background/90 p-6 text-center backdrop-blur-xl"
+          role="alert"
+        >
+          <div class="flex size-14 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-primary">
+            <Globe size="24" />
+          </div>
+          <p class="max-w-sm text-sm text-muted">
+            {frameImportError || frameInitError || proxyError}
+          </p>
+          <button
+            type="button"
+            onclick={retryProxy}
+            class="rounded-xl border border-primary/30 bg-primary/15 px-4 py-2 font-medium text-foreground hover:bg-primary/25"
+          >
+            Retry
+          </button>
+        </div>
+      {/if}
+    </div>
+  {/if}
 </div>

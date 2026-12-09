@@ -11,9 +11,11 @@
     Search,
     X,
   } from "@lucide/svelte";
+  import { fly } from "svelte/transition";
 
   let {
     chemical,
+    ready,
     dropdownOpen = $bindable(false),
     onsearch,
     onfocusinput,
@@ -21,6 +23,7 @@
 
   let query = $state("");
   let suggestions = $state([]);
+  let suggestionsLoaded = $state(false);
   let focused = $state(false);
   let container = $state();
   let copied = $state(false);
@@ -31,8 +34,12 @@
   const mode = $derived(
     !focused
       ? null
-      : query.trim() && suggestions.length > 0
-        ? "suggestions"
+      : query.trim()
+        ? !ready || !suggestionsLoaded
+          ? "loading"
+          : suggestions.length > 0
+            ? "suggestions"
+            : null
         : recentHistory.length > 0
           ? "history"
           : null,
@@ -42,19 +49,45 @@
     dropdownOpen = mode !== null;
   });
 
-  async function handleInput(e) {
-    const val = e.target.value;
-    if (!val.trim()) {
+  $effect(() => {
+    const val = query.trim();
+    const currentChemical = chemical;
+
+    if (!val) {
       suggestions = [];
+      suggestionsLoaded = true;
       return;
     }
-    onfocusinput?.();
-    if (chemical) {
-      const results = await chemical.autocomplete(val);
-      if (query === val) {
-        suggestions = results.slice(0, 6);
-      }
+
+    if (!currentChemical || !ready) {
+      suggestions = [];
+      suggestionsLoaded = false;
+      return;
     }
+
+    let active = true;
+    suggestionsLoaded = false;
+    currentChemical
+      .autocomplete(val)
+      .then((results) => {
+        if (!active || query.trim() !== val) return;
+        suggestions = results.slice(0, 6);
+        suggestionsLoaded = true;
+      })
+      .catch((error) => {
+        console.error("Search suggestions failed", error);
+        if (!active) return;
+        suggestions = [];
+        suggestionsLoaded = true;
+      });
+
+    return () => {
+      active = false;
+    };
+  });
+
+  function handleInput(e) {
+    if (e.target.value.trim()) onfocusinput?.();
   }
 
   function submit(target) {
@@ -62,6 +95,7 @@
     focused = false;
     query = "";
     suggestions = [];
+    suggestionsLoaded = false;
     onsearch?.(target);
   }
 
@@ -93,9 +127,12 @@
   }}
 />
 
-<div bind:this={container} class="relative flex items-center flex-col">
+<div
+  bind:this={container}
+  class="relative flex w-[calc(100vw-2rem)] max-w-3xl flex-col items-center"
+>
   <div
-    class="bg-input/30 border border-input rounded-full flex items-center w-3xl max-w-[calc(100vw-8rem)] h-13 pr-2"
+    class="flex h-13 w-full items-center rounded-full border border-input bg-input/30 pr-2"
   >
     <div class="flex justify-center items-center p-2 h-full aspect-square">
       <Search size="18" class="text-muted" />
@@ -108,6 +145,9 @@
       }}
       onkeydown={handleKeydown}
       oninput={handleInput}
+      aria-label="Search websites or enter a URL"
+      autocomplete="off"
+      spellcheck="false"
       placeholder="Search or Type URL"
       class="w-full h-full bg-transparent outline-none placeholder:text-muted"
     />
@@ -115,7 +155,9 @@
 
   {#if mode}
     <div
-      class="absolute top-full w-3xl max-w-[calc(100vw-8rem)] flex flex-col items-center z-20"
+      in:fly={{ y: -8, duration: 160 }}
+      out:fly={{ y: -4, duration: 100 }}
+      class="absolute top-full z-20 flex w-full flex-col items-center"
     >
       {#if mode === "history"}
         {#each recentHistory as item}
@@ -148,6 +190,15 @@
           </div>
         {/each}
       {:else}
+        {#if mode === "loading"}
+          <div
+            role="status"
+            class="flex h-12 w-full items-center gap-3 px-3 text-sm text-muted"
+          >
+            <span class="size-4 animate-spin rounded-full border-2 border-primary/20 border-t-primary"></span>
+            Preparing search suggestions…
+          </div>
+        {:else}
         {#each suggestions as suggestion}
           {#if suggestion.type === "math"}
             <button
@@ -240,6 +291,7 @@
             </button>
           {/if}
         {/each}
+        {/if}
       {/if}
     </div>
   {/if}

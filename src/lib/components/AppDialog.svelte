@@ -4,10 +4,8 @@
   import AlertDialogContent from "#lib/components/ui/AlertDialogContent.svelte";
   import AlertDialogTrigger from "#lib/components/ui/AlertDialogTrigger.svelte";
   import { storage } from "#lib/storage.svelte.js";
-  import { fetchIcon, isUrl, normalizeUrl } from "#lib/utils.js";
+  import { getIconUrl, isUrl, normalizeUrl } from "#lib/utils.js";
   import { Globe } from "@lucide/svelte";
-
-  let { chemical, ready } = $props();
 
   let triggerEl = $state();
   let closeEl = $state();
@@ -15,11 +13,8 @@
   let name = $state("");
   let url = $state("");
   let icon = $state("");
-  let timer;
-
   export function openAdd(defaultName, defaultURL) {
     if (storage.apps.length >= 12) return;
-    clearTimeout(timer);
     editingApp = null;
     name = defaultName || "";
     url = defaultURL || "";
@@ -31,7 +26,6 @@
   }
 
   export function openEdit(app) {
-    clearTimeout(timer);
     editingApp = app;
     name = app.name;
     url = app.url;
@@ -41,27 +35,16 @@
 
   function handleUrlInput(val) {
     url = val;
-    clearTimeout(timer);
-
-    if (!isUrl(val)) {
-      icon = "";
-      return;
-    }
-
-    timer = setTimeout(async () => {
-      if (!ready) return;
-      const fetched = await fetchIcon(chemical, val);
-      if (url === val) icon = fetched;
-    }, 250);
+    icon = isUrl(val) ? getIconUrl(val) : "";
   }
 
-  async function save() {
+  function save() {
     const trimmedName = name.trim();
     const trimmedUrl = url.trim();
     if (!trimmedName || !trimmedUrl) return;
 
     const finalUrl = normalizeUrl(trimmedUrl);
-    const preview = icon;
+    const preview = icon || getIconUrl(finalUrl);
 
     if (editingApp) {
       const targetId = editingApp.id;
@@ -73,28 +56,18 @@
         icon: preview || (urlChanged ? "" : editingApp.icon),
       });
       closeEl?.click();
-
-      if (urlChanged && !preview && ready) {
-        const fetched = await fetchIcon(chemical, finalUrl);
-        if (fetched) storage.editApp(targetId, { icon: fetched });
-      }
     } else {
       if (storage.apps.length >= 12) {
         closeEl?.click();
         return;
       }
 
-      const id = storage.addApp({
+      storage.addApp({
         name: trimmedName,
         url: finalUrl,
         icon: preview || "",
       });
       closeEl?.click();
-
-      if (!preview && ready) {
-        const fetched = await fetchIcon(chemical, finalUrl);
-        if (fetched) storage.editApp(id, { icon: fetched });
-      }
     }
   }
 
