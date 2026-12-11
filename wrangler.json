@@ -1,8 +1,51 @@
 {
-  "name": "ghosty",
-  "compatibility_date": "2026-10-30",
+  "name": "metallic",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-08",
+  "build": {
+    "command": "npm run build"
+  },
   "assets": {
     "directory": "build",
     "not_found_handling": "single-page-application"
+  },
+  "vars": {
+    "ADMIN_RESET_EMAIL": "wyattjohnson2025@outlook.com",
+    "ADMIN_RESET_BASE_URL": "https://ghosty.wyattjohnson2025.workers.dev",
+    "SMTP_HOST": "smtp-mail.outlook.com",
+    "SMTP_PORT": "587",
+    "SMTP_SECURE": "false",
+    "SMTP_USER": "wyattjohnson2025@outlook.com",
+    "SMTP_FROM": "wyattjohnson2025@outlook.com",
+    "SMTP_OAUTH_ACCESS_URL": "https://login.microsoftonline.com/consumers/oauth2/v2.0/token"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "containers": [
+    {
+      "name": "metallic-metalliccontainer",
+      "class_name": "MetallicContainer",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "base": {
+          "dockerfile": "./Dockerfile"
+        }
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "METALLIC_CONTAINER",
+        "class_name": "MetallicContainer"
+      }
+    ]
+  },
+  "exports": {
+    "MetallicContainer": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
   }
 }
