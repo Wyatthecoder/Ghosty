@@ -1,4 +1,5 @@
 <script>
+  import Nav from "#lib/components/Nav.svelte";
   import { onMount } from "svelte";
   import AppDialog from "#lib/components/AppDialog.svelte";
   import AdminPanel from "#lib/components/AdminPanel.svelte";
@@ -25,6 +26,18 @@
   let wisp = $state(storage.settings.wisp);
 
   let showApps = $state(false);
+ let activeTab = $state("Chats");
+let showAdmin = $state(false);
+  function handleGhostyNav(event) {
+  activeTab = event.detail;
+
+  showApps = false;
+  showSettings = activeTab === "Settings";
+  showAdmin = activeTab === "Admin";
+  if (activeTab === "" || activeTab === "Chats") {
+    frameOpen = false;
+  }
+}
   let showDailyVerse = $state(false);
   let showSettings = $state(false);
   let searchDropdownOpen = $state(false);
@@ -50,6 +63,8 @@
     "Browse a little differently ✨",
     "The web, with extra whimsy 🌐",
     "Your next adventure starts here 👻",
+    "Optimize Site ⚠️🚨... Just kidding 😂",
+    "Put the code down and step away slowly.",
   ];
   const homeTaglineColors = [
     "#8be9fd",
@@ -165,7 +180,13 @@
   $effect(() => {
     initObsidian();
   });
+onMount(() => {
+  window.addEventListener("ghosty-nav", handleGhostyNav);
 
+  return () => {
+    window.removeEventListener("ghosty-nav", handleGhostyNav);
+  };
+});
   onMount(() => {
     let idleCallbackId;
     let timeoutId;
@@ -227,7 +248,7 @@
 </script>
 
 <Head />
-
+<Nav />
 {#if ChemicalRuntime}
   {#key runtimeGeneration}
     <ChemicalRuntime
@@ -258,7 +279,10 @@
       document.getElementById("startup-loader")?.remove();
     }}
   />
-  <AdminPanel onopen={() => (showSettings = false)} />
+  <AdminPanel
+  bind:open={showAdmin}
+  onopen={() => (showSettings = false)}
+/>
 {/if}
 
 <AppDialog bind:this={appDialog} />

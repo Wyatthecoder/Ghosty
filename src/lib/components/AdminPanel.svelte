@@ -3,8 +3,29 @@
   import { onMount } from "svelte";
 
   const ADMIN_SESSION_KEY = "ghosty-admin-session";
-  let { onopen } = $props();
+
+  let { onopen, open = $bindable(false) } = $props();
   let dialog = $state();
+
+  $effect(() => {
+    if (!dialog) return;
+
+    if (open && !dialog.open) {
+      openPanel();
+    } else if (!open && dialog.open) {
+      dialog.close();
+    }
+  });
+
+  let activeSection = $state("Overview");
+
+  const adminTabs = [
+    "Overview",
+    "Visitors",
+    "Security",
+    "Users",
+    "Activity",
+  ];
   let password = $state("");
   let authenticated = $state(false);
   let profileAdminSession = $state(false);
@@ -12,6 +33,7 @@
   let profileAdminUsername = $state("");
   let bans = $state([]);
   let visitors = $state([]);
+  let users = $state([]);
   let selectedVisitor = $state(null);
   let historyLoading = $state(false);
   let currentIp = $state("");
@@ -105,18 +127,19 @@
     }
   });
 
-  function openPanel() {
-    error = "";
-    onopen?.();
-    dialog?.showModal();
-    if (authenticated) {
-      void refreshBans();
-      startLiveRefresh();
-    } else {
-      void tryProfileAdminLogin();
-    }
-  }
+ function openPanel() {
+  open = true;
+  error = "";
+  onopen?.();
+  dialog?.showModal();
 
+  if (authenticated) {
+    void refreshBans();
+    startLiveRefresh();
+  } else {
+    void tryProfileAdminLogin();
+  }
+}
   async function tryProfileAdminLogin() {
     checkingProfileAdmin = true;
     try {
@@ -183,11 +206,12 @@
     resetPanel();
     resetNotice = "You have signed out.";
   }
+function handleClose() {
+  open = false;
+  stopLiveRefresh();
 
-  function handleClose() {
-    stopLiveRefresh();
-    if (!authenticated) password = "";
-  }
+  if (!authenticated) password = "";
+}
 
   async function requestApi(method, body, endpoint = "/__admin/api/bans") {
     let response;
@@ -251,6 +275,7 @@
     }
     bans = result.bans;
     visitors = result.visitors;
+    users = Array.isArray(result.users) ? result.users : [];
     currentIp = result.currentIp || "";
     lastUpdated = Date.now();
   }
@@ -458,19 +483,6 @@
   }
 </script>
 
-<div
-  class="fixed top-16 right-3 z-20 sm:top-4 sm:right-auto sm:left-[calc(50%+5rem)]"
->
-  <button
-    type="button"
-    onclick={openPanel}
-    class="flex h-10 items-center gap-2 rounded-full border border-primary/35 bg-background/85 px-4 text-sm shadow-lg shadow-primary/15 backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:border-primary/70 hover:shadow-primary/35"
-  >
-    <ShieldCheck size="16" />
-    <span>Admin</span>
-  </button>
-</div>
-
 <dialog
   bind:this={dialog}
   onclose={handleClose}
@@ -611,10 +623,66 @@
           class="self-start text-sm text-primary underline underline-offset-2 disabled:opacity-50"
         >
           {busy ? "Sending..." : "Forgot password?"}
-        </button>
+           </button>
       {/if}
-    {:else}
-      <div class="flex flex-col gap-4">
+      {:else}
+      <div class="flex flex-col gap-5">
+
+        <!-- Admin navigation -->
+        <nav class="flex flex-wrap gap-2 border-b border-white/10 pb-4" aria-label="Admin sections">
+          {#each adminTabs as tab}
+            <button
+              type="button"
+              aria-pressed={activeSection === tab}
+              onclick={() => (activeSection = tab)}
+              class={`rounded-xl border px-4 py-2 text-sm font-medium transition ${
+                activeSection === tab
+                  ? "border-primary/40 bg-primary/15 text-primary"
+                  : "border-transparent text-muted hover:border-input hover:bg-secondary/50 hover:text-foreground"
+              }`}
+            >
+              {tab}
+            </button>
+          {/each}
+        </nav>
+
+        {#if activeSection === "Users"}
+  <section class="flex flex-col gap-3">
+    <div>
+      <h3 class="text-lg font-semibold">Users</h3>
+      <p class="text-sm text-muted">Manage visitor access.</p>
+    </div>
+
+    {#each visitors as visitor (visitor.ip)}
+      <div class="flex items-center justify-between gap-3 rounded-xl border border-input/70 bg-background/50 p-4">
+        <div class="min-w-0">
+          <p class="truncate font-medium">{visitorTitle(visitor)}</p>
+          <p class="truncate text-xs text-muted">{visitorSubtitle(visitor)}</p>
+        </div>
+
+        <button
+          type="button"
+          disabled={busy}
+          onclick={() => updateBan(visitor.banned ? "unban" : "ban", visitor.ip)}
+          class={`shrink-0 rounded-lg border px-4 py-2 text-sm font-medium ${
+            visitor.banned
+              ? "border-primary/30 bg-primary/10 text-primary"
+              : "border-destructive/30 bg-destructive/10 text-destructive"
+          }`}
+        >
+          {visitor.banned ? "Unban" : "Ban"}
+        </button>
+      </div>
+    {/each}
+
+    {#if visitors.length === 0}
+      <p class="rounded-xl border border-dashed border-input p-5 text-center text-sm text-muted">
+        No users found yet.
+      </p>
+    {/if}
+  </section>
+{:else if activeSection === "Overview" || activeSection === "Visitors" || activeSection === "Security"}
+          <div class="flex flex-col gap-4">
         <div class="grid grid-cols-3 gap-2 sm:gap-3">
           <div
             class="rounded-2xl border border-input/80 bg-background/55 p-3 sm:p-4"
@@ -1031,10 +1099,13 @@
       </div>
     {/if}
 
-    {#if error}
-      <p role="alert" class="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-foreground">
-        {error}
-      </p>
-    {/if}
+        </div>
+  {/if}
+
+  {#if error}
+    <p role="alert" class="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-foreground">
+      {error}
+    </p>
+  {/if}
   </section>
 </dialog>

@@ -994,8 +994,21 @@ export function createAdminApi({
           banned: Object.hasOwn(currentStore.bans, ip),
         }))
         .sort((left, right) => right.lastSeen - left.lastSeen);
-      sendJson(response, 200, { bans, visitors, currentIp: clientIp || "" });
-      return;
+const users = Object.entries(currentStore.accounts)
+  .map(([username, account]) => ({
+    username: account.username,
+    displayName: account.displayName,
+    createdAt: account.createdAt,
+    isAdmin: profileAdmins.has(username.toLowerCase()),
+  }))
+  .sort((a, b) => a.username.localeCompare(b.username));
+
+sendJson(response, 200, {
+  bans,
+  visitors,
+  users,
+  currentIp: clientIp || "",
+});      return;
     }
 
     if (request.method !== "POST") {

@@ -1,3 +1,4 @@
+
 <script>
   import { onMount } from "svelte";
   import { reportVisitorPresence } from "#lib/activity.js";
@@ -14,22 +15,10 @@
   let busy = $state(false);
   let loading = $state(true);
   let onboarding = $state(false);
-  const ACCOUNT_ENABLED_HOST = "ghosty.wyattjohnson2025.workers.dev";
 
   onMount(() => {
-    if (redirectToAccountHost()) return;
     void refreshProfile();
   });
-
-  function redirectToAccountHost() {
-    if (window.location.hostname === ACCOUNT_ENABLED_HOST) return false;
-    const destination = new URL(window.location.href);
-    destination.protocol = "https:";
-    destination.hostname = ACCOUNT_ENABLED_HOST;
-    destination.port = "";
-    window.location.replace(destination.toString());
-    return true;
-  }
 
   $effect(() => {
     if (!prompt) return;
@@ -75,9 +64,6 @@
     }
 
     if (!(response.headers.get("content-type") || "").includes("json")) {
-      if (redirectToAccountHost()) {
-        throw new Error("Opening Ghosty on its account-enabled address…");
-      }
       throw new Error(
         "This host does not have the account API enabled. Static-only hosting cannot save accounts.",
       );
@@ -162,9 +148,7 @@
   }
 </script>
 
-<div
-  class="fixed top-16 left-3 z-20 sm:top-4 sm:left-[calc(50%-16.5rem)]"
->
+<div class="fixed top-16 left-3 z-20 sm:top-4 sm:left-[calc(50%-16.5rem)]">
   <button
     type="button"
     onclick={openPanel}
@@ -206,14 +190,14 @@
         </p>
       </div>
       {#if !onboarding}
-      <button
-        type="button"
-        aria-label="Close profile"
-        onclick={() => dialog?.close()}
-        class="flex size-9 shrink-0 items-center justify-center rounded-full border border-input bg-background/60 transition hover:border-primary/40 hover:bg-primary/10"
-      >
-        <X size="16" />
-      </button>
+        <button
+          type="button"
+          aria-label="Close profile"
+          onclick={() => dialog?.close()}
+          class="flex size-9 shrink-0 items-center justify-center rounded-full border border-input bg-background/60 transition hover:border-primary/40 hover:bg-primary/10"
+        >
+          <X size="16" />
+        </button>
       {/if}
     </header>
 
@@ -223,9 +207,7 @@
       </p>
     {:else if user}
       <div class="rounded-2xl border border-primary/20 bg-primary/[0.06] p-5">
-        <div
-          class="flex size-12 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary"
-        >
+        <div class="flex size-12 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary">
           <UserRound size="22" />
         </div>
         <p class="mt-4 text-xs text-muted">Signed in as</p>

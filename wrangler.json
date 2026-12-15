@@ -1,9 +1,10 @@
+
 {
   "name": "ghosty",
   "main": "cloudflare/worker.js",
   "compatibility_date": "2026-12-08",
   "build": {
-    "command": "npm run build"
+    "command": ""
   },
   "vars": {
     "ADMIN_RESET_EMAIL": "wyattjohnson2025@outlook.com",

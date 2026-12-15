@@ -127,26 +127,6 @@
 
 <svelte:window onpointerdown={handlePointerDown} onkeydown={handleKeydown} />
 
-<div
-  class="fixed top-4 left-1/2 z-20 -translate-x-1/2 pointer-events-none"
->
-  <button
-    bind:this={buttonEl}
-    onclick={() => (open = !open)}
-    class={"pointer-events-auto group relative flex h-10 items-center gap-2 overflow-hidden rounded-full border border-primary/35 bg-linear-to-r from-primary/20 via-background/85 to-primary/20 px-4 text-sm shadow-lg shadow-primary/15 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/70 hover:shadow-primary/35 " +
-      (open ? "bg-secondary" : "")}
-  >
-    <span
-      class="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-    ></span>
-    <Settings
-      class={"relative transition-transform duration-300 " +
-        (open ? "rotate-90" : "group-hover:rotate-90")}
-      size="16"
-    />
-    <span class="relative">Settings</span>
-  </button>
-</div>
 
 <div
   class={open
